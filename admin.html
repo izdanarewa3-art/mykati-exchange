@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MYKATI Admin</title>
+<style>body{font-family:Arial;background:#0b0e11;color:#fff;padding:20px}input,button{padding:12px;margin:5px 0;width:100%;box-sizing:border-box}button{background:#f0b90b;border:0;font-weight:bold}.card{background:#1e2329;padding:15px;margin:10px 0;border-radius:10px}</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head><body>
+<h2>MYKATI ADMIN</h2>
+<div id="login"><input id="email" placeholder="Email"><input id="pass" type="password" placeholder="Password"><button onclick="login()">Login</button></div>
+<div id="panel" style="display:none"><p id="total"></p><div id="users"></div><button onclick="firebase.auth().signOut()">Logout</button></div>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyClkbj4tX25WM1JRWk9E_zIITWvjIVUdgU",authDomain:"mykati-exchange.firebaseapp.com",projectId:"mykati-exchange",storageBucket:"mykati-exchange.firebasestorage.app",messagingSenderId:"289685067874",appId:"1:289685067874:web:2d1451d2906ecc588d993b"});
+const admins=["izdanarewa3@gmail.com","izdanarewa4@gmail.com"];
+function login(){firebase.auth().signInWithEmailAndPassword(email.value,pass.value).catch(e=>alert(e.message))}
+firebase.auth().onAuthStateChanged(async u=>{
+ if(!u)return;
+ if(!admins.includes(u.email)){alert("Ba kai ba ne admin");firebase.auth().signOut();return;}
+ loginDiv=document.getElementById("login");loginDiv.style.display="none";panel.style.display="block";
+ const s=await firebase.firestore().collection("users").get();
+ total.innerText="Users: "+s.size;
+ s.forEach(d=>{let x=d.data();users.innerHTML+=`<div class="card"><b>${x.email||d.id}</b><br>Balance: $${Number(x.balance||0).toFixed(2)}</div>`});
+});
+</script></body></html>
