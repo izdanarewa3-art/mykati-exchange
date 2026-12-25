@@ -24,13 +24,21 @@ input,select{background:#10231a;color:#fff;border:1px solid #1f4d33;padding:13px
 .book div{font-size:42px;margin-bottom:8px}
 .badge{padding:5px 12px;border-radius:20px;font-weight:bold;font-size:12px;color:#000}
 .sahih{background:#20b26c;color:#fff}.hasan{background:#f7a600}.daif{background:#f6465d;color:#fff}.unknown{background:#5a6b60;color:#fff}
-.gradefoot{text-align:center;font-weight:900;font-size:19px;padding:12px;border-radius:12px;margin-top:12px}
-.arabic{font-size:21px;line-height:1.9;text-align:right;direction:rtl;color:#f3e5b8}
+.gradefoot{text-align:center;font-weight:900;font-size:17px;padding:10px;border-radius:12px;margin-top:10px}
+.arabic{font-size:21px;line-height:1.9;text-align:right;direction:rtl}
 .hadith{line-height:1.7}
-.hausa{background:#0b1d13;border:1px solid #d4af37;border-radius:12px;padding:12px;line-height:1.7}
+.hausa{background:#fff8dc;border:1px solid #d4af37;border-radius:12px;padding:12px;line-height:1.7;color:#222}
 .tabs{display:flex;gap:14px;font-weight:bold;margin:14px 0;overflow-x:auto;white-space:nowrap}
 .tabs span{cursor:pointer;color:#9db8a8;padding-bottom:6px}.tabs .on{color:#d4af37;border-bottom:3px solid #d4af37}
 .chip{display:inline-block;background:#1a3527;border:1px solid #d4af37;border-radius:20px;padding:8px 14px;margin:4px;cursor:pointer}
+.mushaf{background:#fdf6dd;color:#222;border:4px double #d4af37;border-radius:14px;padding:22px 18px}
+.mushaf .arabic{color:#111;font-size:23px;line-height:2}
+.mushaf .hadith{color:#333}
+.mushaf .small{color:#666}
+.hitem{border-bottom:2px solid #e5d9a8;padding:16px 0}
+.hitem:last-child{border-bottom:0}
+.pageno{text-align:center;font-weight:bold;color:#8a6d1f;border-top:1px solid #d4af37;padding-top:10px;margin-top:6px}
+.pagebar{position:sticky;bottom:78px;background:#0b1d13;padding:10px 0}
 </style></head><body>
 
 <div id="home" class="page active">
@@ -38,20 +46,18 @@ input,select{background:#10231a;color:#fff;border:1px solid #1f4d33;padding:13px
 <h1>TOP WORLD <span class="gold">HADITH</span> UNIVERSITY</h1>
 <p class="gold">Jami'ar Ilimin Duk Hadisan Duniya</p>
 <p style="font-size:20px">جامعة الحديث العالمية</p></div>
-
-<div class="card"><b>🤖 AI Search</b>
-<p class="small">Ka tambaya da Hausa, misali: hakuri, sallah, azumi, aure, niyyah, sadaka</p>
+<div class="card"><b>🤖 Nema kamar Google</b>
+<p class="small">Ka rubuta ma'ana ko lafazi da Hausa, misali: kasuwa, riba, bashi, hakuri, aure</p>
 <div class="row"><input id="aiq" placeholder="Kawo min hadisi akan..." style="width:68%">
 <button onclick="aiSearch()">Nema</button></div>
 <div>
+<span class="chip" onclick="quick('kasuwa')">Kasuwa</span>
 <span class="chip" onclick="quick('hakuri')">Hakuri</span>
 <span class="chip" onclick="quick('sallah')">Sallah</span>
 <span class="chip" onclick="quick('azumi')">Azumi</span>
-<span class="chip" onclick="quick('sadaka')">Sadaka</span>
+<span class="chip" onclick="quick('riba')">Riba</span>
 <span class="chip" onclick="quick('aure')">Aure</span>
-<span class="chip" onclick="quick('imani')">Imani</span>
 </div><div id="airesults"></div></div>
-
 <h3>📚 Laburare</h3>
 <div class="tabs">
 <span class="on" onclick="cat('sunni',this)">Sunni</span>
@@ -60,43 +66,39 @@ input,select{background:#10231a;color:#fff;border:1px solid #1f4d33;padding:13px
 <div id="catnote" class="small"></div>
 <div class="grid" id="booklist"></div>
 <div id="extralist"></div>
-
 <div class="card"><b>Alamomin Matsayi</b>
 <p><span class="badge sahih">🟢 SAHIH</span> Ingantacce</p>
 <p><span class="badge hasan">🟡 HASAN</span> Mai kyau</p>
 <p><span class="badge daif">🔴 DA'IF</span> Mai rauni</p>
-<p><span class="badge unknown">⚪ BA A TANTANCE BA</span> Babu hukuncin da aka samu</p></div>
+<p><span class="badge unknown">⚪ BA A TANTANCE BA</span> Babu hukunci</p></div>
 </div>
 
-<div id="bookpage" class="page">
-<p style="margin-top:14px"><span onclick="showPage('home')" style="font-size:26px;cursor:pointer">‹</span></p>
-<h1 id="booktitle"></h1><p class="small" id="booksub"></p>
-<button style="width:100%;padding:16px;font-size:17px" onclick="readFromStart()">▶ Karanta daga Farko har Karshe</button>
-<input id="secsearch" placeholder="🔍 Nemi babi..." oninput="renderSections()">
-<div id="sections">Ina kawo babi-babi...</div></div>
-
-<div id="hadithpage" class="page">
-<p style="margin-top:14px"><span onclick="showPage('bookpage')" style="font-size:26px;cursor:pointer">‹</span></p>
-<h1 id="sectitle"></h1>
-<div class="tabs"><span class="on" onclick="setLang('both',this)">Larabci + Turanci</span>
-<span onclick="setLang('ara',this)">Larabci kawai</span>
-<span onclick="setLang('eng',this)">Turanci kawai</span></div>
-<input id="hsearch" placeholder="🔍 Nemi a cikin babin nan..." oninput="renderHadiths()">
-<div id="hadiths">Ina kawo hadisai...</div>
-<div class="row"><button class="dark" onclick="prevSection()">‹ Babi na Baya</button>
-<button onclick="nextSection()">Babi na Gaba ›</button></div></div>
+<div id="readerpage" class="page">
+<div class="row" style="margin-top:14px">
+<span onclick="showPage('home')" style="font-size:26px;cursor:pointer">‹</span>
+<b id="readertitle"></b><span class="small" id="readerbangare"></span></div>
+<p class="small" id="readerprog" style="text-align:center"></p>
+<div id="readerbody"><div class="mushaf">Ina bude littafin daga farko...</div></div>
+<div class="pagebar">
+<div class="row">
+<button class="dark" style="flex:1;padding:16px" onclick="readerMove(-1)">‹ Shafi na Baya</button>
+<button style="flex:1;padding:16px" onclick="readerMove(1)">Shafi na Gaba ›</button></div>
+<div class="row"><input id="gotono" type="number" placeholder="Lambar hadisi" style="width:55%">
+<button class="dark" onclick="readerGoto()">Je zuwa</button>
+<button class="dark" onclick="readerStart()">↺ Farko</button></div>
+</div></div>
 
 <div id="searchpage" class="page"><h1 style="margin-top:14px">🔍 Nema</h1>
-<div class="card"><select id="sbook"></select>
-<div class="row"><input id="sq" placeholder="Kalma da Turanci misali patience" style="width:68%">
-<button onclick="searchBook()">Nema</button></div></div>
+<div class="card"><p class="small">Ka rubuta ma'ana da Hausa ko lafazi da Turanci</p>
+<div class="row"><input id="sq" placeholder="misali kasuwa" style="width:68%">
+<button onclick="searchAll()">Nema</button></div></div>
 <div id="sresults"></div></div>
 
 <div id="about" class="page"><h1 style="margin-top:14px">🏛️ Game da Jami'ar</h1>
 <div class="logo"><img src="IMG-20261225-WA0113.webp" style="width:180px;height:180px"></div>
 <div class="card"><b>TOP WORLD HADITH UNIVERSITY</b>
-<p class="hadith">Jami'ar Ilimin Duk Hadisan Duniya. Laburare: Sunni, Shi'a a bangarensu, da littattafan mazhabobi a bangarensu. Ba mu hada hukuncin wani bangare da wani ba.</p>
-<p class="small">Fassarar Hausa a nan fassarar na'ura ce, ba ta malami ba. AI mai nema ne, ba malami ba ne, ba ya ba da fatawa.</p></div></div>
+<p class="hadith">Karatu kamar littafin pepa: shafi bayan shafi. Nema kamar Google: ka rubuta ma'ana, ya kawo masu alaka.</p>
+<p class="small">Fassarar Hausa fassarar na'ura ce. AI mai nema ne, ba malami ba ne.</p></div></div>
 
 <div class="nav">
 <span class="on" onclick="navGo('home',this)">🏠<br>Home</span>
@@ -107,6 +109,7 @@ input,select{background:#10231a;color:#fff;border:1px solid #1f4d33;padding:13px
 <script>
 const API="https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/";
 const $=id=>document.getElementById(id);
+const PERPAGE=5;
 let BOOKS=[
 ["bukhari","Sahih al-Bukhari","صحيح البخاري","Imam al-Bukhari"],
 ["muslim","Sahih Muslim","صحيح مسلم","Imam Muslim"],
@@ -119,12 +122,12 @@ let BOOKS=[
 ["qudsi","40 Hadith Qudsi","الأربعون القدسية","Hadith Qudsi"],
 ["dehlawi","40 Hadith Dehlawi","أربعون الدهلوي","Shah Waliullah Dehlawi"]];
 let SHIA=[
-["Al-Kafi","الكافي","Al-Kulayni","Babban littafin hadisi na Shi'a Imami"],
-["Man La Yahduruhu al-Faqih","من لا يحضره الفقيه","Ibn Babawayh / As-Saduq",""],
-["Tahdhib al-Ahkam","تهذيب الأحكام","At-Tusi",""],
-["Al-Istibsar","الاستبصار","At-Tusi",""],
-["Nahj al-Balagha","نهج البلاغة","Sharif ar-Radi","Maganganun Ali ibn Abi Talib"],
-["Bihar al-Anwar","بحار الأنوار","Al-Majlisi","Babban tarin ruwayoyi"]];
+["Al-Kafi","الكافي","Al-Kulayni","Al-Kafi-Kulayni"],
+["Man La Yahduruhu al-Faqih","من لا يحضره الفقيه","Ibn Babawayh","Man-La-Yahduruhu-al-Faqih-Saduq"],
+["Tahdhib al-Ahkam","تهذيب الأحكام","At-Tusi","Tahdhib-al-Ahkam-Tusi"],
+["Al-Istibsar","الاستبصار","At-Tusi","Al-Istibsar-Tusi"],
+["Nahj al-Balagha","نهج البلاغة","Sharif ar-Radi","Nahj-al-Balagha-Radi"],
+["Bihar al-Anwar","بحار الأنوار","Al-Majlisi","Bihar-al-Anwar-Majlisi"]];
 let MADHHAB=[
 ["Hanafi","Al-Hidaya, Fatawa Alamgiri, Radd al-Muhtar","Imam Abu Hanifa"],
 ["Maliki","Al-Mudawwana, Mukhtasar Khalil, Risala Ibn Abi Zayd","Imam Malik"],
@@ -134,12 +137,50 @@ let MADHHAB=[
 ["Zaydi","Musnad Zayd ibn Ali","Zayd ibn Ali"],
 ["Ibadi","Musnad ar-Rabi ibn Habib","Ar-Rabi ibn Habib"],
 ["Ja'fari / Shi'a","Shara'i al-Islam, Al-Lum'a ad-Dimashqiyya","Al-Muhaqqiq al-Hilli"]];
-let curBook=null,curSections={},secKeys=[],curSecIndex=0,curHadiths=[],araMap={},lang="both",cache={},hausaCache={};
-let TOPICS={hakuri:"patience",sallah:"prayer",azumi:"fasting",sadaka:"charity",aure:"marriage",
-imani:"faith",niyyah:"intention",niya:"intention",zakat:"zakat",zakka:"zakat",hajji:"hajj",
-ilimi:"knowledge",gaskiya:"truth",karya:"lying",iyaye:"parents",uwa:"mother",uba:"father",
-makwabci:"neighbor",abinci:"food",ruwa:"water",mutuwa:"death",aljanna:"paradise",wuta:"hellfire",
-rahma:"mercy",soyayya:"love",kudi:"wealth",kasuwanci:"trade",yaki:"fighting",zaman:"peace"};
+let cache={},hausaCache={};
+let reader={book:null,name:"",bangare:"SUNNI",list:[],ara:{},page:0};
+let TOPICS={
+kasuwa:["market","trade","buying","selling","merchant","trader"],
+kasuwanci:["trade","market","buying","selling","merchant"],
+riba:["usury","interest","riba"],
+bashi:["debt","loan","borrow"],
+hakuri:["patience","patient"],
+sallah:["prayer","pray"],
+azumi:["fasting","fast"],
+sadaka:["charity","alms"],
+aure:["marriage","marry","wife"],
+imani:["faith","believe"],
+niyyah:["intention","intend"],niya:["intention"],
+zakat:["zakat"],zakka:["zakat"],
+hajji:["hajj","pilgrimage"],
+ilimi:["knowledge","learn"],
+gaskiya:["truth","truthful"],
+karya:["lying","lie","liar"],
+iyaye:["parents","mother","father"],
+uwa:["mother"],uba:["father"],
+makwabci:["neighbor","neighbour"],
+abinci:["food","eat"],
+ruwa:["water"],
+mutuwa:["death","die","dead"],
+aljanna:["paradise"],
+wuta:["hellfire","hell"],
+rahma:["mercy","merciful"],
+soyayya:["love"],
+kudi:["wealth","money","rich"],
+yaki:["fighting","battle"],
+zaman:["peace"],
+tsarki:["purification","ablution","wudu"],
+alwala:["ablution","wudu"],
+giya:["wine","alcohol"],
+sata:["stealing","thief"],
+zina:["adultery","fornication"],
+kisa:["killing","murder"],
+adalci:["justice","just"],
+zalunci:["oppression","injustice"],
+tafiya:["journey","travel"],
+barci:["sleep"],
+lafiya:["health"],
+cuta:["disease","illness","sick"]};
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 $(id).classList.add("active");window.scrollTo(0,0)}
 function navGo(id,el){document.querySelectorAll(".nav span").forEach(s=>s.classList.remove("on"));el.classList.add("on");showPage(id)}
@@ -153,28 +194,28 @@ return ["BA A TANTANCE BA","unknown","⚪"]}
 function dalili(book,h){
 if(book=="bukhari")return "✅ Imam al-Bukhari ya saka shi a Sahih dinsa, malamai sun karba a matsayin SAHIH.";
 if(book=="muslim")return "✅ Imam Muslim ya saka shi a Sahih dinsa, malamai sun karba a matsayin SAHIH.";
-if(!h.grades||!h.grades.length)return "⚪ Dalili bai zo a ma'ajiya ba. Ba mu kirkiro hukunci ba.";
+if(!h.grades||!h.grades.length)return "⚪ Dalili bai zo a maajiya ba. Ba mu kirkiro hukunci ba.";
 return h.grades.map(g=>{
 let gl=g.grade.toLowerCase();
 let icon=gl.includes("sahih")||gl.includes("hasan")?"✅ Wanda ya inganta: ":
 gl.includes("daif")||gl.includes("weak")?"❌ Wanda ya raunana: ":"• ";
 return icon+"<b>"+g.name+"</b>: "+g.grade}).join("<br>")}
 let cardNo=0;
-function hadithCard(bookName,book,h){
-let ara=araMap[h.hadithnumber]||"",gr=gradeOf(book,h);cardNo++;
+function hadithItem(bookName,book,h,bangare,ara){
+let gr=h._grade||gradeOf(book,h);cardNo++;
 let hid="hausa"+cardNo;
-return '<div class="card"><div class="row"><b class="gold">'+bookName+" "+h.hadithnumber+"</b>"+
+return '<div class="hitem"><div class="row"><b>'+bookName+" "+(h.hadithnumber||"")+"</b>"+
 '<span class="badge '+gr[1]+'">'+gr[2]+" "+gr[0]+"</span></div>"+
-'<p class="small">Bangare: SUNNI</p>'+
-(lang!="eng"&&ara?'<p class="arabic">'+ara+"</p>":"")+
-(lang!="ara"?'<p class="hadith">'+h.text+"</p>":"")+
-'<button class="dark" onclick="fassaraHausa(\''+hid+'\',this)" data-text="'+encodeURIComponent(h.text)+'">🇳🇬 Fassara Hausa</button>'+
+'<p class="small">Bangare: '+(bangare||"SUNNI")+"</p>"+
+(ara?'<p class="arabic">'+ara+"</p>":"")+
+'<p class="hadith">'+(h.text||"")+"</p>"+
+'<button class="dark" onclick="fassaraHausa(\''+hid+'\',this)" data-text="'+encodeURIComponent(h.text||"")+'">🇳🇬 Fassara Hausa</button>'+
 '<div id="'+hid+'"></div>'+
-'<p class="small"><b class="gold">Dalili da Malamai:</b><br>'+dalili(book,h)+"</p>"+
+'<p class="small"><b>Dalili da Malamai:</b><br>'+(h._dalili||dalili(book,h))+"</p>"+
 '<div class="gradefoot '+gr[1]+'">'+gr[2]+" "+gr[0]+"</div></div>"}
 async function fassaraHausa(id,btn){
 let el=$(id),text=decodeURIComponent(btn.dataset.text);
-if(hausaCache[text]){el.innerHTML='<div class="hausa"><b class="gold">Hausa:</b><br>'+hausaCache[text]+'<br><span class="small">Fassarar naura ce, ba ta malami ba</span></div>';return}
+if(hausaCache[text]){el.innerHTML='<div class="hausa"><b>Hausa:</b><br>'+hausaCache[text]+'<br><span class="small">Fassarar naura ce, ba ta malami ba</span></div>';return}
 el.innerHTML="<p class='small'>Ina fassara zuwa Hausa...</p>";
 try{
 let chunks=text.match(/[^.!?]+[.!?]+/g)||[text],out="";
@@ -182,73 +223,134 @@ for(let c of chunks){
 let r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(c.trim())+"&langpair=en|ha");
 let j=await r.json();out+=(j.responseData.translatedText||c)+" "}
 hausaCache[text]=out;
-el.innerHTML='<div class="hausa"><b class="gold">Hausa:</b><br>'+out+'<br><span class="small">Fassarar naura ce, ba ta malami ba</span></div>'}
+el.innerHTML='<div class="hausa"><b>Hausa:</b><br>'+out+'<br><span class="small">Fassarar naura ce, ba ta malami ba</span></div>'}
 catch(e){el.innerHTML="<p class='small'>Fassara bai yi ba, duba internet</p>"}}
 function cat(c,el){el.parentNode.querySelectorAll("span").forEach(s=>s.classList.remove("on"));el.classList.add("on");
-if(c=="sunni"){$("catnote").innerText="Littattafan hadisi na Sunni, danna littafi ka karanta daga farko har karshe.";
+if(c=="sunni"){$("catnote").innerText="Danna littafi, zai bude kamar littafin pepa daga shafi na farko.";
 $("extralist").innerHTML="";
 $("booklist").innerHTML=BOOKS.map(b=>
-'<div class="card book" onclick="openBook(\''+b[0]+'\')"><div>📗</div><b>'+b[1]+'</b><br><span class="gold" style="font-size:18px">'+b[2]+'</span><br><span class="small">'+b[3]+'</span><br>'+
+'<div class="card book" onclick="openReader(\''+b[0]+'\')"><div>📖</div><b>'+b[1]+'</b><br><span class="gold" style="font-size:18px">'+b[2]+'</span><br><span class="small">'+b[3]+'</span><br>'+
 (b[0]=="bukhari"||b[0]=="muslim"?'<span class="badge sahih">🟢 SAHIH</span>':"")+"</div>").join("")}
-if(c=="shia"){$("catnote").innerText="Bangaren Shi'a daban. Hukuncin SAHIH / DA'IF a nan na malamansu ne, ba mu hada da na Sunni ba.";
+if(c=="shia"){$("catnote").innerText="Bangaren Shi'a daban, danna littafi ka karanta kamar pepa daga farko.";
 $("booklist").innerHTML="";
-$("extralist").innerHTML=SHIA.map(b=>
-'<div class="card"><div class="row"><b>'+b[0]+'</b><span class="gold" style="font-size:18px">'+b[1]+'</span></div><p class="small">'+b[2]+" "+b[3]+'</p><span class="badge unknown">SHI\'A</span></div>').join("")}
+$("extralist").innerHTML=SHIA.map((b,i)=>
+'<div class="card" onclick="openShiaReader('+i+')" style="cursor:pointer"><div class="row"><b>📖 '+b[0]+'</b><span class="gold" style="font-size:18px">'+b[1]+'</span></div><p class="small">'+b[2]+'</p><span class="badge unknown">SHI\'A</span></div>').join("")}
 if(c=="madhhab"){$("catnote").innerText="Littattafan fiqhu na mazhabobi, kowace da sunan mazhabarta.";
 $("booklist").innerHTML="";
 $("extralist").innerHTML=MADHHAB.map(b=>
 '<div class="card"><b class="gold">Mazhabar '+b[0]+'</b><p>'+b[1]+'</p><p class="small">'+b[2]+"</p></div>").join("")}}
 cat("sunni",document.querySelector(".tabs span"));
-$("sbook").innerHTML=BOOKS.map(b=>'<option value="'+b[0]+'">'+b[1]+"</option>").join("");
 async function getJSON(url){if(cache[url])return cache[url];
 let r=await fetch(url);if(!r.ok)throw new Error(url);let j=await r.json();cache[url]=j;return j}
-async function openBook(id){curBook=BOOKS.find(b=>b[0]==id);
-$("booktitle").innerText=curBook[1];$("booksub").innerText=curBook[2]+" • "+curBook[3];
-showPage("bookpage");$("sections").innerHTML="Ina kawo babi-babi...";
-try{let j=await getJSON(API+"eng-"+id+"/info.min.json");
-curSections=j.metadata.sections;secKeys=Object.keys(curSections).filter(k=>curSections[k]);renderSections()}
-catch(e){$("sections").innerHTML="Bai loda ba, duba internet"}}
-function renderSections(){let q=($("secsearch").value||"").toLowerCase();
-$("sections").innerHTML=Object.entries(curSections)
-.filter(x=>x[1]&&x[1].toLowerCase().includes(q))
-.map(x=>'<div class="card row" onclick="openSection(\''+x[0]+'\')" style="cursor:pointer"><span><b class="gold">Babi '+x[0]+"</b><br>"+x[1]+'</span><span style="font-size:24px">›</span></div>').join("")
-||"<p class='small'>Ba a samu ba</p>"}
-function readFromStart(){if(secKeys.length)openSection(secKeys[0])}
-function nextSection(){if(curSecIndex<secKeys.length-1)openSection(secKeys[curSecIndex+1]);
-else alert("Ka kai karshen littafin 🎉")}
-function prevSection(){if(curSecIndex>0)openSection(secKeys[curSecIndex-1])}
-async function openSection(n){curSecIndex=secKeys.indexOf(String(n));
-$("sectitle").innerText=curBook[1]+" - Babi "+n+": "+(curSections[n]||"");
-showPage("hadithpage");$("hadiths").innerHTML="Ina kawo hadisai...";araMap={};
+async function getEdition(path){
+try{return await getJSON(API+path+".min.json")}
+catch(e){return await getJSON(API+path+".json")}}
+async function openReader(id){
+let b=BOOKS.find(x=>x[0]==id);
+reader={book:id,name:b[1],bangare:"SUNNI",list:[],ara:{},page:0};
+$("readertitle").innerText=b[1];$("readerbangare").innerText="SUNNI";
+$("readerprog").innerText="";showPage("readerpage");
+$("readerbody").innerHTML='<div class="mushaf">Ina bude '+b[1]+' daga farko...</div>';
 try{
-let eng=await getJSON(API+"eng-"+curBook[0]+"/sections/"+n+".min.json");
-curHadiths=eng.hadiths;
-try{let ara=await getJSON(API+"ara-"+curBook[0]+"/sections/"+n+".min.json");
-ara.hadiths.forEach(h=>araMap[h.hadithnumber]=h.text)}catch(e){}
-renderHadiths()}catch(e){$("hadiths").innerHTML="Bai loda ba, duba internet"}}
-function setLang(l,el){lang=l;el.parentNode.querySelectorAll("span").forEach(s=>s.classList.remove("on"));
-el.classList.add("on");renderHadiths()}
-function renderHadiths(){let q=($("hsearch").value||"").toLowerCase();
-$("hadiths").innerHTML=curHadiths.filter(h=>h.text.toLowerCase().includes(q))
-.map(h=>hadithCard(curBook[1],curBook[0],h)).join("")||"<p class='small'>Ba a samu ba</p>"}
-async function searchIn(book,q){
-let j=await getJSON(API+"eng-"+book+".min.json");
-return j.hadiths.filter(h=>h.text.toLowerCase().includes(q)).slice(0,20)}
-async function searchBook(){let q=$("sq").value.trim().toLowerCase();if(!q)return;
-$("sresults").innerHTML="Ina nema...";araMap={};
-try{let res=await searchIn($("sbook").value,q);
-let name=BOOKS.find(b=>b[0]==$("sbook").value)[1];
-$("sresults").innerHTML="<p class='small'>An samu "+res.length+"</p>"+
-res.map(h=>hadithCard(name,$("sbook").value,h)).join("")}
-catch(e){$("sresults").innerHTML="Bai loda ba, duba internet"}}
+let eng=await getEdition("eng-"+id);
+reader.list=eng.hadiths;
+try{let ara=await getEdition("ara-"+id);
+ara.hadiths.forEach(h=>reader.ara[h.hadithnumber]=h.text)}catch(e){}
+reader.page=Number(localStorage.getItem("page-"+id)||0);
+if(reader.page*PERPAGE>=reader.list.length)reader.page=0;
+renderReader()}
+catch(e){$("readerbody").innerHTML='<div class="mushaf">Bai loda ba, duba internet ka sake danna littafin.</div>'}}
+async function openShiaReader(i){
+let b=SHIA[i];
+reader={book:b[3],name:b[0],bangare:"SHI'A",list:[],ara:{},page:0};
+$("readertitle").innerText=b[0];$("readerbangare").innerText="SHI'A";
+$("readerprog").innerText="";showPage("readerpage");
+$("readerbody").innerHTML='<div class="mushaf">Ina bude '+b[0]+' daga maajiyar Thaqalayn...</div>';
+try{
+let j=await getJSON("https://www.thaqalayn-api.net/api/"+b[3]);
+let arr=Array.isArray(j)?j:(j.data||j.hadiths||[]);
+if(!arr.length)throw 0;
+reader.list=arr.map(h=>({hadithnumber:h.id||h.hadithNumber||"",
+text:h.englishText||h.english||h.text||"",
+arabicText:h.arabicText||h.arabic||"",
+_grade:shiaGrade(h),_dalili:shiaDalili(h)}));
+reader.page=Number(localStorage.getItem("page-"+b[3])||0);
+if(reader.page*PERPAGE>=reader.list.length)reader.page=0;
+renderReader()}
+catch(e){$("readerbody").innerHTML='<div class="mushaf"><b>'+b[0]+'</b><p>Maajiyar Thaqalayn ba ta amsa ba yanzu. Rubutun Shi\'a na bukatar API key na Thaqalayn.</p><p class="small">Ba mu saka hadisin Shi\'a da hukuncin Sunni ba.</p></div>'}}
+function shiaGrade(h){
+let g=JSON.stringify(h.gradings||h.grading||h.grade||"").toLowerCase();
+if(g.includes("sahih"))return ["SAHIH","sahih","🟢"];
+if(g.includes("hasan"))return ["HASAN","hasan","🟡"];
+if(g.includes("daif")||g.includes("weak"))return ["DA'IF","daif","🔴"];
+return ["BA A TANTANCE BA","unknown","⚪"]}
+function shiaDalili(h){
+let g=h.gradings||h.grading;
+if(!g)return "⚪ Dalili bai zo a maajiya ba.";
+return "Hukuncin malaman Shi'a: "+JSON.stringify(g)}
+function renderReader(){
+let total=Math.ceil(reader.list.length/PERPAGE);
+let items=reader.list.slice(reader.page*PERPAGE,reader.page*PERPAGE+PERPAGE);
+if(!items.length)return;
+localStorage.setItem("page-"+reader.book,reader.page);
+$("readerprog").innerText=reader.name+" • Hadisi "+items[0].hadithnumber+
+" zuwa "+items[items.length-1].hadithnumber;
+$("readerbody").innerHTML='<div class="mushaf">'+
+items.map(h=>hadithItem(reader.name,reader.book,h,reader.bangare,
+reader.ara[h.hadithnumber]||h.arabicText||"")).join("")+
+'<div class="pageno">— Shafi '+(reader.page+1)+" / "+total+" —</div></div>";
+window.scrollTo(0,0)}
+function readerMove(d){
+let total=Math.ceil(reader.list.length/PERPAGE);
+let n=reader.page+d;
+if(n<0)return alert("Wannan shi ne shafi na farko");
+if(n>=total)return alert("Ka kai karshen littafin 🎉");
+reader.page=n;renderReader()}
+function readerStart(){reader.page=0;renderReader()}
+function readerGoto(){let n=Number($("gotono").value);
+let i=reader.list.findIndex(h=>Number(h.hadithnumber)==n);
+if(i<0)i=n-1;
+if(i<0||i>=reader.list.length)return alert("Ba a samu lambar ba");
+reader.page=Math.floor(i/PERPAGE);renderReader()}
+function termsFor(raw){
+let terms=[];
+Object.keys(TOPICS).forEach(k=>{if(raw.includes(k))terms=terms.concat(TOPICS[k])});
+if(!terms.length)terms=raw.split(/\s+/).filter(w=>w.length>2);
+return [...new Set(terms)]}
+async function relatedSearch(raw){
+let terms=termsFor(raw);
+let books=["bukhari","muslim","abudawud","tirmidhi"];
+let results=[];
+for(let bid of books){
+try{
+let j=await getEdition("eng-"+bid);
+let name=BOOKS.find(b=>b[0]==bid)[1];
+j.hadiths.forEach(h=>{
+let t=h.text.toLowerCase(),score=0;
+terms.forEach(term=>{if(t.includes(term))score++});
+if(score>0)results.push({score:score,book:bid,name:name,h:h})});
+}catch(e){}}
+results.sort((a,b)=>b.score-a.score);
+return {terms:terms,results:results}}
 function quick(w){$("aiq").value=w;aiSearch()}
-async function aiSearch(){let raw=$("aiq").value.trim().toLowerCase();if(!raw)return;
-let q=raw;Object.keys(TOPICS).forEach(k=>{if(raw.includes(k))q=TOPICS[k]});
-$("airesults").innerHTML="<p class='small'>🤖 Ina nema a Bukhari da Muslim: <b>"+q+"</b>...</p>";araMap={};
+async function aiSearch(){
+let raw=$("aiq").value.trim().toLowerCase();if(!raw)return;
+$("airesults").innerHTML="<p class='small'>🤖 Ina neman masu alaka da <b>"+raw+"</b> a Bukhari, Muslim, Abu Dawud, Tirmidhi...</p>";
 try{
-let a=await searchIn("bukhari",q),b=await searchIn("muslim",q);
-$("airesults").innerHTML="<p class='small'>🤖 An samu a Bukhari "+a.length+", Muslim "+b.length+" akan <b>"+raw+"</b></p>"+
-a.slice(0,5).map(h=>hadithCard("Sahih al-Bukhari","bukhari",h)).join("")+
-b.slice(0,5).map(h=>hadithCard("Sahih Muslim","muslim",h)).join("")}
-catch(e){$("airesults").innerHTML="Bai loda ba, duba internet, ka sake danna Nema"}}
+let r=await relatedSearch(raw);
+$("airesults").innerHTML="<p class='small'>🤖 Kalmonin nema: <b>"+r.terms.join(", ")+
+"</b><br>An samu masu alaka <b>"+r.results.length+"</b> akan "+raw+"</p>"+
+'<div class="mushaf">'+r.results.slice(0,10).map(x=>
+hadithItem(x.name,x.book,x.h,"SUNNI","")).join("")+"</div>"}
+catch(e){$("airesults").innerHTML="Bai loda ba, duba internet"}}
+async function searchAll(){
+let raw=$("sq").value.trim().toLowerCase();if(!raw)return;
+$("sresults").innerHTML="Ina neman masu alaka...";
+try{
+let r=await relatedSearch(raw);
+$("sresults").innerHTML="<p class='small'>Kalmonin nema: <b>"+r.terms.join(", ")+
+"</b> • An samu <b>"+r.results.length+"</b></p>"+
+'<div class="mushaf">'+r.results.slice(0,15).map(x=>
+hadithItem(x.name,x.book,x.h,"SUNNI","")).join("")+"</div>"}
+catch(e){$("sresults").innerHTML="Bai loda ba, duba internet"}}
 </script></body></html>
