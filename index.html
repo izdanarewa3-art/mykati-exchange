@@ -165,7 +165,9 @@ await db.collection("users").doc(r.user.uid).set({email:email.value.trim(),balan
 async function login(){try{await auth.signInWithEmailAndPassword(email.value.trim(),pass.value)}catch(e){msg.innerText=e.message}}
 auth.onAuthStateChanged(u=>{me=u;if(u){document.getElementById("auth").style.display="none";app.style.display="block";head.style.display="flex";user.innerText=u.email;
 adminbtn.style.display=u.email==ADMIN?"block":"none";load();loadAds();
-db.collection("users").doc(u.uid).onSnapshot(d=>{data=d.data();if(data){data.positions=data.positions||[];data.wallet=data.wallet||{};data.history=data.history||[]}show()})}
+db.collection("users").doc(u.uid).onSnapshot(async d=>{data=d.data();
+if(!data){data={email:u.email,balance:10000,wallet:{},positions:[],history:["Account ya bude - $10,000 demo"]};await save()}
+data.positions=data.positions||[];data.wallet=data.wallet||{};data.history=data.history||[];data.balance=Number(data.balance||0);show()})}
 else{document.getElementById("auth").style.display="block";app.style.display="none";head.style.display="none"}});
 async function save(){await db.collection("users").doc(me.uid).set(data)}
 function showPage(id){document.querySelectorAll("#app .page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");window.scrollTo(0,0);show();
@@ -181,7 +183,8 @@ function pnl(p){let c=prices[p.sym]||p.entry,ch=(c-p.entry)/p.entry;return (p.si
 function syncTotal(){amount.value=((+camt.value||0)*(prices[cur]||0)).toFixed(2)}
 function syncCoin(){camt.value=((+amount.value||0)/(prices[cur]||1)).toFixed(6)}
 function usePct(){let max=side=="buy"?data.balance:(data.wallet[cur]||0)*(prices[cur]||0);amount.value=(max*pct.value/100).toFixed(2);syncCoin()}
-function show(){if(!data||!coins.length)return;bal.innerText=data.balance.toFixed(2);bal2.innerText="$"+data.balance.toFixed(2);hbal.innerText="$"+data.balance.toFixed(2);
+function show(){if(!data)return;bal.innerText=data.balance.toFixed(2);bal2.innerText="$"+data.balance.toFixed(2);hbal.innerText="$"+data.balance.toFixed(2);
+if(!coins.length)return;
 let w=Object.entries(data.wallet||{}).filter(x=>x[1]>0.0000001);
 holdings.innerHTML=w.length?w.map(x=>`<div class="coin row"><b>${x[0]}</b><span>${x[1].toFixed(4)}<br><span class="small">$${(x[1]*(prices[x[0]]||0)).toFixed(2)}</span></span></div>`).join(""):"babu coin tukuna";
 hist.innerHTML=(data.history||[]).join("<br>");hist2.innerHTML=hist.innerHTML;
@@ -244,8 +247,9 @@ function bookGen(){let p=prices[cur]||1,a="",b="";
 for(let i=5;i>0;i--)a+=`<div class="bookrow"><span class="down">${fmt(p*(1+i/2000))}</span><span>${(Math.random()*90000).toFixed(0)}</span></div>`;
 for(let i=1;i<6;i++)b+=`<div class="bookrow"><span class="up">${fmt(p*(1-i/2000))}</span><span>${(Math.random()*90000).toFixed(0)}</span></div>`;
 asks.innerHTML=a;bids.innerHTML=b}
-async function chart(el){let c=bySym[cur];if(!c)return;try{
+async function chart(el){let c=bySym[cur];if(!c||!c.id)return;try{
 let r=await fetch("https://api.coingecko.com/api/v3/coins/"+c.id+"/ohlc?vs_currency=usd&days="+days);let d=await r.json();
+if(!Array.isArray(d))return;
 let x=el.getContext("2d"),H=el.height;x.clearRect(0,0,700,H);
 let hi=Math.max(...d.map(v=>v[2])),lo=Math.min(...d.map(v=>v[3])),w=700/d.length;
 x.fillStyle="rgba(247,166,0,0.16)";x.font="bold 44px Arial";x.textAlign="center";
@@ -257,13 +261,26 @@ d.forEach((v,i)=>{let y=t=>H-20-(t-lo)/(hi-lo||1)*(H-40),up=v[4]>=v[1];
 x.strokeStyle=x.fillStyle=up?"#20b26c":"#f6465d";
 x.beginPath();x.moveTo(i*w+w/2,y(v[2]));x.lineTo(i*w+w/2,y(v[3]));x.stroke();
 x.fillRect(i*w+1,y(Math.max(v[1],v[4])),Math.max(1,w-2),Math.max(2,Math.abs(y(v[1])-y(v[4]))))})}catch(e){}}
-async function load(){try{let r=await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1");coins=await r.json();
-bySym={};tsym.innerHTML="";fsym.innerHTML="";
-coins.forEach(c=>{let s=c.symbol.toUpperCase();if(!prices[s])prices[s]=c.current_price;bySym[s]=c;
+function setupCoins(){bySym={};tsym.innerHTML="";fsym.innerHTML="";
+coins.forEach(c=>{let s=c.symbol.toUpperCase();c.symbol=s;if(!prices[s])prices[s]=c.current_price;bySym[s]=c;
 tsym.innerHTML+=`<option value="${s}">${s}/USDT ▾</option>`;fsym.innerHTML+=`<option>${s}</option>`});
-prices["USDT"]=1;tsym.value=cur;fsym.value=cur;render();show();tick()}catch(e){list.innerText="Internet ya ki, jira kadan"}}
+prices["USDT"]=1;if(!bySym[cur])cur="BTC";tsym.value=cur;fsym.value=cur;render();show()}
+async function loadOKX(){let r=await fetch("https://www.okx.com/api/v5/market/tickers?instType=SPOT");let j=await r.json();
+let names={BTC:"bitcoin",ETH:"ethereum",SOL:"solana",XRP:"ripple",DOGE:"dogecoin",ADA:"cardano",SUI:"sui",LTC:"litecoin",LINK:"chainlink",AVAX:"avalanche-2"};
+coins=j.data.filter(x=>x.instId.endsWith("-USDT")).map(x=>{let s=x.instId.replace("-USDT",""),p=Number(x.last);
+return{id:names[s]||"",symbol:s,name:s,current_price:p,high_24h:Number(x.high24h),low_24h:Number(x.low24h),
+total_volume:Number(x.volCcy24h),market_cap:0,market_cap_rank:0,circulating_supply:0,ath:p,atl:p,
+price_change_percentage_24h:(p-Number(x.open24h))/Number(x.open24h)*100}})
+.sort((a,b)=>b.total_volume-a.total_volume).slice(0,100);
+coins.forEach(c=>prices[c.symbol]=c.current_price);setupCoins()}
+async function load(){try{
+let ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
+let r=await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1",{signal:ctl.signal});
+if(!r.ok)throw 0;coins=await r.json();if(!Array.isArray(coins)||!coins.length)throw 0;setupCoins();tick();
+}catch(e){try{await loadOKX()}catch(e2){list.innerText="Farashi bai loda ba, duba internet"}}}
 async function tick(){try{
 let r=await fetch("https://www.okx.com/api/v5/market/tickers?instType=SPOT");let j=await r.json();
+if(!coins.length){await loadOKX();return}
 prev={...prices};
 j.data.forEach(x=>{if(x.instId.endsWith("-USDT")){let s=x.instId.replace("-USDT","");
 if(bySym[s]){prices[s]=Number(x.last);
