@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOP WORLD HADITH UNIVERSITY</title>
+<link rel="icon" href="IMG-20261225-WA0113.webp">
+<style>
+body{background:#07130d;color:#fff;font-family:Arial;margin:0;padding:0 14px 95px}
+h1{font-size:22px;margin:6px 0}
+.card{background:#10231a;border:1px solid #1f4d33;border-radius:16px;padding:16px;margin:12px 0}
+.gold{color:#d4af37}
+button{background:#d4af37;color:#000;border:0;padding:11px 16px;border-radius:22px;font-weight:bold;margin:4px}
+.dark{background:#1a3527;color:#fff}
+input,select{background:#10231a;color:#fff;border:1px solid #1f4d33;padding:13px;border-radius:12px;width:90%;margin:5px 0;font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.small{color:#9db8a8;font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0b1d13;display:flex;justify-content:space-around;padding:10px 2px 14px;border-top:1px solid #d4af37;z-index:9}
+.nav span{cursor:pointer;font-size:12px;text-align:center;color:#9db8a8;min-width:54px}
+.nav .on{color:#d4af37;font-weight:bold}
+.page{display:none}.active{display:block}
+.logo{text-align:center;margin:16px 0}
+.logo img{width:230px;height:230px;border-radius:50%;object-fit:cover;border:3px solid #d4af37}
+.logo h1{font-size:24px;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.book{cursor:pointer;text-align:center}
+.book div{font-size:42px;margin-bottom:8px}
+.badge{padding:5px 12px;border-radius:20px;font-weight:bold;font-size:12px;color:#000}
+.sahih{background:#20b26c;color:#fff}.hasan{background:#f7a600}.daif{background:#f6465d;color:#fff}.unknown{background:#5a6b60;color:#fff}
+.arabic{font-size:21px;line-height:1.9;text-align:right;direction:rtl;color:#f3e5b8}
+.hadith{line-height:1.7}
+.tabs{display:flex;gap:14px;font-weight:bold;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.tabs span{cursor:pointer;color:#9db8a8;padding-bottom:6px}.tabs .on{color:#d4af37;border-bottom:3px solid #d4af37}
+.chip{display:inline-block;background:#1a3527;border:1px solid #d4af37;border-radius:20px;padding:8px 14px;margin:4px;cursor:pointer}
+</style></head><body>
+
+<div id="home" class="page active">
+<div class="logo"><img src="IMG-20261225-WA0113.webp" alt="TOP WORLD HADITH UNIVERSITY">
+<h1>TOP WORLD <span class="gold">HADITH</span> UNIVERSITY</h1>
+<p class="gold">Jami'ar Ilimin Duk Hadisan Duniya</p>
+<p style="font-size:20px">جامعة الحديث العالمية</p></div>
+
+<div class="card"><b>🤖 AI Search</b>
+<p class="small">Ka tambaya da Hausa, misali: hakuri, sallah, azumi, aure, niyyah, sadaka</p>
+<div class="row"><input id="aiq" placeholder="Kawo min hadisi akan..." style="width:68%">
+<button onclick="aiSearch()">Nema</button></div>
+<div>
+<span class="chip" onclick="quick('hakuri')">Hakuri</span>
+<span class="chip" onclick="quick('sallah')">Sallah</span>
+<span class="chip" onclick="quick('azumi')">Azumi</span>
+<span class="chip" onclick="quick('sadaka')">Sadaka</span>
+<span class="chip" onclick="quick('aure')">Aure</span>
+<span class="chip" onclick="quick('imani')">Imani</span>
+</div><div id="airesults"></div></div>
+
+<h3>📚 Laburare - Littattafai</h3>
+<div class="grid" id="books"></div>
+
+<div class="card"><b>Alamomin Matsayi</b>
+<p><span class="badge sahih">🟢 SAHIH</span> Ingantacce</p>
+<p><span class="badge hasan">🟡 HASAN</span> Mai kyau</p>
+<p><span class="badge daif">🔴 DA'IF</span> Mai rauni</p>
+<p><span class="badge unknown">⚪ BA A TANTANCE BA</span> Babu hukuncin da aka samu</p>
+<p class="small">Bukhari da Muslim duk SAHIH ne. Sauran littattafai, hukuncin malamai da ke cikin littafin ne muke nunawa, ba mu kirkiro hukunci ba.</p></div>
+</div>
+
+<div id="bookpage" class="page">
+<p style="margin-top:14px"><span onclick="showPage('home')" style="font-size:26px;cursor:pointer">‹</span></p>
+<h1 id="booktitle"></h1><p class="small" id="booksub"></p>
+<input id="secsearch" placeholder="🔍 Nemi babi..." oninput="renderSections()">
+<div id="sections">Ina kawo babi-babi...</div></div>
+
+<div id="hadithpage" class="page">
+<p style="margin-top:14px"><span onclick="showPage('bookpage')" style="font-size:26px;cursor:pointer">‹</span></p>
+<h1 id="sectitle"></h1>
+<div class="tabs"><span class="on" onclick="setLang('both',this)">Larabci + Turanci</span>
+<span onclick="setLang('ara',this)">Larabci kawai</span>
+<span onclick="setLang('eng',this)">Turanci kawai</span></div>
+<input id="hsearch" placeholder="🔍 Nemi a cikin babin nan..." oninput="renderHadiths()">
+<div id="hadiths">Ina kawo hadisai...</div></div>
+
+<div id="searchpage" class="page"><h1 style="margin-top:14px">🔍 Nema</h1>
+<div class="card"><select id="sbook">
+<option value="bukhari">Sahih al-Bukhari</option><option value="muslim">Sahih Muslim</option>
+<option value="abudawud">Abu Dawud</option><option value="tirmidhi">Tirmidhi</option>
+<option value="nasai">Nasa'i</option><option value="ibnmajah">Ibn Majah</option>
+<option value="malik">Muwatta Malik</option></select>
+<div class="row"><input id="sq" placeholder="Kalma da Turanci misali patience" style="width:68%">
+<button onclick="searchBook()">Nema</button></div></div>
+<div id="sresults"></div></div>
+
+<div id="about" class="page"><h1 style="margin-top:14px">🏛️ Game da Jami'ar</h1>
+<div class="logo"><img src="IMG-20261225-WA0113.webp" style="width:180px;height:180px"></div>
+<div class="card"><b>TOP WORLD HADITH UNIVERSITY</b>
+<p class="hadith">Jami'ar Ilimin Duk Hadisan Duniya. Manufarmu: hada manyan littattafan hadisi a wuri daya, da tsarin laburare, nema mai sauki, da alamar matsayin hadisi bisa hukuncin malamai.</p>
+<p class="small">AI din nan mai nema ne a cikin laburare, ba malami ba ne, ba ya kirkiro hadisi, ba ya ba da fatawa. Don hukunci, a koma ga malamai.</p></div></div>
+
+<div class="nav">
+<span class="on" onclick="navGo('home',this)">🏠<br>Home</span>
+<span onclick="navGo('searchpage',this)">🔍<br>Nema</span>
+<span onclick="navGo('home',this);window.scrollTo(0,700)">📚<br>Laburare</span>
+<span onclick="navGo('about',this)">🏛️<br>Jami'a</span></div>
+
+<script>
+const API="https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/";
+let BOOKS=[
+["bukhari","Sahih al-Bukhari","صحيح البخاري","Imam al-Bukhari"],
+["muslim","Sahih Muslim","صحيح مسلم","Imam Muslim"],
+["abudawud","Sunan Abi Dawud","سنن أبي داود","Imam Abu Dawud"],
+["tirmidhi","Jami' at-Tirmidhi","جامع الترمذي","Imam at-Tirmidhi"],
+["nasai","Sunan an-Nasa'i","سنن النسائي","Imam an-Nasa'i"],
+["ibnmajah","Sunan Ibn Majah","سنن ابن ماجه","Imam Ibn Majah"],
+["malik","Muwatta Malik","موطأ مالك","Imam Malik"]];
+let curBook=null,curSections={},curHadiths=[],araMap={},lang="both",cache={};
+let TOPICS={hakuri:"patience",sallah:"prayer",azumi:"fasting",sadaka:"charity",aure:"marriage",
+imani:"faith",niyyah:"intention",niya:"intention",zakat:"zakat",zakka:"zakat",hajji:"hajj",
+ilimi:"knowledge",gaskiya:"truth",karya:"lying",iyaye:"parents",uwa:"mother",uba:"father",
+makwabci:"neighbor",abinci:"food",ruwa:"water",mutuwa:"death",aljanna:"paradise",wuta:"hellfire",
+rahma:"mercy",soyayya:"love",kudi:"wealth",kasuwanci:"trade",yaki:"fighting",zaman:"peace"};
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");window.scrollTo(0,0)}
+function navGo(id,el){document.querySelectorAll(".nav span").forEach(s=>s.classList.remove("on"));el.classList.add("on");showPage(id)}
+function gradeBadge(book,h){
+if(book=="bukhari"||book=="muslim")return `<span class="badge sahih">🟢 SAHIH</span>`;
+let g=(h.grades&&h.grades[0]&&h.grades[0].grade)||"";
+let gl=g.toLowerCase();
+if(gl.includes("sahih"))return `<span class="badge sahih">🟢 SAHIH</span>`;
+if(gl.includes("hasan"))return `<span class="badge hasan">🟡 HASAN</span>`;
+if(gl.includes("daif")||gl.includes("da'if")||gl.includes("weak"))return `<span class="badge daif">🔴 DA'IF</span>`;
+return `<span class="badge unknown">⚪ BA A TANTANCE BA</span>`}
+function gradeText(h){return (h.grades||[]).map(g=>g.name+": "+g.grade).join(" • ")}
+function hadithCard(bookName,book,h){
+let ara=araMap[h.hadithnumber]||"";
+return `<div class="card">
+<div class="row"><b class="gold">${bookName} ${h.hadithnumber}</b>${gradeBadge(book,h)}</div>
+${lang!="eng"&&ara?`<p class="arabic">${ara}</p>`:""}
+${lang!="ara"?`<p class="hadith">${h.text}</p>`:""}
+<p class="small">${gradeText(h)}</p>
+<button class="dark" onclick="shareHadith('${bookName}',${h.hadithnumber})">Raba / Share</button></div>`}
+function shareHadith(b,n){let t=b+" Hadith "+n+" - TOP WORLD HADITH UNIVERSITY "+location.href;
+if(navigator.share)navigator.share({text:t});else{navigator.clipboard.writeText(t);alert("An kwafi!")}}
+books.innerHTML=BOOKS.map(b=>
+`<div class="card book" onclick="openBook('${b[0]}')"><div>📗</div>
+<b>${b[1]}</b><br><span class="gold" style="font-size:18px">${b[2]}</span><br>
+<span class="small">${b[3]}</span><br>
+${b[0]=="bukhari"||b[0]=="muslim"?'<span class="badge sahih">🟢 SAHIH</span>':''}</div>`).join("");
+async function getJSON(url){if(cache[url])return cache[url];
+let r=await fetch(url);if(!r.ok)throw 0;let j=await r.json();cache[url]=j;return j}
+async function openBook(id){curBook=BOOKS.find(b=>b[0]==id);
+booktitle.innerText=curBook[1];booksub.innerText=curBook[2]+" • "+curBook[3];
+showPage("bookpage");sections.innerHTML="Ina kawo babi-babi...";
+try{let j=await getJSON(API+"eng-"+id+"/info.json");
+curSections=j.metadata.sections;renderSections()}
+catch(e){sections.innerHTML="Bai loda ba, duba internet"}}
+function renderSections(){let q=(secsearch.value||"").toLowerCase();
+sections.innerHTML=Object.entries(curSections)
+.filter(x=>x[1]&&x[1].toLowerCase().includes(q))
+.map(x=>`<div class="card row" onclick="openSection('${x[0]}')" style="cursor:pointer">
+<span><b class="gold">Babi ${x[0]}</b><br>${x[1]}</span><span style="font-size:24px">›</span></div>`).join("")
+||"<p class='small'>Ba a samu ba</p>"}
