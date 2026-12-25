@@ -46,11 +46,6 @@ input,select{background:#02120a;color:#fff;border:1px solid #d4af37;padding:13px
 .ayah{font-size:26px;line-height:2.2;text-align:right;direction:rtl;color:#111}
 .ayahno{color:#8a6d1f;font-size:18px}
 a{color:#ffd95e}
-#chatbox{min-height:45vh}
-.bubble{max-width:88%;padding:13px 15px;border-radius:20px;margin:10px 0;line-height:1.65;white-space:pre-wrap}
-.me{background:linear-gradient(90deg,#a16207,#d4af37);color:#000;margin-left:auto;border-bottom-right-radius:5px}
-.ai{background:linear-gradient(145deg,#052e16,#14532d);border:1px solid #ffd95e;border-bottom-left-radius:5px}
-.chatbar{position:sticky;bottom:78px;background:#02120a;padding:8px 0}
 </style></head><body>
 
 <div id="home" class="page active">
@@ -64,7 +59,7 @@ a{color:#ffd95e}
 <div class="card book c3" onclick="libQuick('seerah prophet biography')"><div>🌙</div><b>Sirah</b><br><span class="small">Tarihin Annabi ﷺ</span></div>
 <div class="card book c4" onclick="libQuick('fiqh islamic law')"><div>⚖️</div><b>Fiqihu</b><br><span class="small">Hanafi, Maliki, Shafi'i, Hanbali</span></div>
 </div>
-<div class="card"><b>🤖 Nema kamar Google</b>
+<div class="card"><b>🔍 Nema kamar Google</b>
 <p class="small">Ka rubuta ma'ana da Hausa, misali: kasuwa, riba, hakuri</p>
 <div class="row"><input id="aiq" placeholder="Kawo min hadisi akan..." style="width:68%">
 <button onclick="aiSearch()">Nema</button></div>
@@ -134,29 +129,17 @@ a{color:#ffd95e}
 <div id="tariqapage" class="page"><h1 style="margin-top:14px">📿 Dariku</h1>
 <div id="tariqalist"></div></div>
 
-<div id="aipage" class="page"><h1 style="margin-top:14px">🤖 AI Tambaya</h1>
-<p class="small">Ka tambaye shi komai: addini, tarihi, kimiyya, lissafi, rayuwa.</p>
-<div id="chatbox">
-<div class="bubble ai">Assalamu alaikum Ibrahim 👋 Ka tambaye ni komai, misali: Wanene Ibn Kathir? Menene babban birnin Najeriya?</div>
-</div>
-<div class="chatbar"><div class="row">
-<input id="chatq" placeholder="Ka rubuta tambayarka..." style="width:72%"
-onkeydown="if(event.key=='Enter')sendChat()">
-<button onclick="sendChat()">Aika ➤</button></div></div></div>
-
 <div id="about" class="page"><h1 style="margin-top:14px">🏛️ Game da Jami'ar</h1>
 <div class="logo"><img src="IMG-20261225-WA0113.webp" style="width:180px;height:180px"></div>
 <div class="card"><b>TOP WORLD HADITH UNIVERSITY</b>
-<p class="hadith">Qur'ani, hadisi, sirah, fiqihu, mazhabobi, dariku, AI tambaya.</p>
-<p class="small">AI na iya yin kuskure, ka tantance amsarsa.</p></div></div>
+<p class="hadith">Qur'ani, hadisi, sirah, fiqihu, mazhabobi, dariku, babban laburare.</p></div></div>
 
 <div class="nav">
 <span class="on" onclick="navGo('home',0)">🏠<br>Home</span>
 <span onclick="navGo('quranpage',1);loadSurahs()">🕌<br>Qur'ani</span>
 <span onclick="navGo('hadithpage',2)">📖<br>Hadisi</span>
 <span onclick="navGo('librarypage',3)">📚<br>Laburare</span>
-<span onclick="navGo('aipage',4)">🤖<br>AI</span>
-<span onclick="navGo('about',5)">🏛️<br>Jami'a</span></div>
+<span onclick="navGo('about',4)">🏛️<br>Jami'a</span></div>
 
 <script>
 const API="https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/";
@@ -200,7 +183,7 @@ let TARIQA=[
 ["Mouridiyya","المريدية","Amadou Bamba","Qasa'id Amadou Bamba","mouride amadou bamba"],
 ["Sanusiyya","السنوسية","Muhammad as-Sanusi","As-Salsabil al-Mu'in","sanusiyya"],
 ["Khalwatiyya","الخلوتية","Umar al-Khalwati","Risala al-Khalwatiyya","khalwatiyya"]];
-let cache={},chatHistory=[];
+let cache={};
 let reader={book:null,name:"",bangare:"SUNNI",list:[],ara:{},page:0};
 let TOPICS={
 kasuwa:["market","trade","buying","selling","merchant"],
@@ -387,38 +370,11 @@ return {terms:terms,results:results}}
 function quick(w){$("aiq").value=w;aiSearch()}
 async function aiSearch(){
 let raw=$("aiq").value.trim().toLowerCase();if(!raw)return;
-$("airesults").innerHTML="<p class='small'>🤖 Ina nema...</p>";
+$("airesults").innerHTML="<p class='small'>🔍 Ina nema...</p>";
 let r=await relatedSearch(raw);
 $("airesults").innerHTML="<p class='small'>An samu <b>"+r.results.length+"</b></p>"+
 '<div class="mushaf">'+r.results.slice(0,10).map(x=>
 hadithItem(x.name,x.book,x.h,"SUNNI","")).join("")+"</div>"}
-function addBubble(text,who){
-let d=document.createElement("div");
-d.className="bubble "+who;d.innerText=text;
-$("chatbox").appendChild(d);
-window.scrollTo(0,document.body.scrollHeight);
-return d}
-async function sendChat(){
-let q=$("chatq").value.trim();if(!q)return;
-$("chatq").value="";
-addBubble(q,"me");
-let wait=addBubble("🤖 Ina tunani...","ai");
-let system="You are the AI of TOP WORLD HADITH UNIVERSITY. Answer ANY question: religion, history, science, maths, life, technology. "+
-"Answer in clear simple English, short but useful. The user writes in Hausa, understand it. "+
-"If religious, cite Quran or hadith with book name, mention disagreement, do not give fatwa yourself, say ask a scholar. "+
-"If you do not know, say so, never invent.";
-let prompt=system+"\n\nConversation:\n"+chatHistory.slice(-6).join("\n")+
-"\nUser: "+q+"\nAI:";
-try{
-let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai");
-if(!r.ok)throw 0;
-let ans=(await r.text()).trim();
-wait.innerText="🤖 Ina fassara zuwa Hausa...";
-wait.innerText=await translateHausa(ans);
-chatHistory.push("User: "+q,"AI: "+ans)}
-catch(e){
-wait.innerText="Yi hakuri, AI bai amsa ba yanzu. Ka sake danna Aika."}
-window.scrollTo(0,document.body.scrollHeight)}
 function libQuick(q){navGo("librarypage",3);$("libq").value=q;searchLibrary()}
 async function searchLibrary(){
 let q=$("libq").value.trim();if(!q)return;
