@@ -115,33 +115,39 @@ function renderMarkets(){
 if(kind=="stock"){list.innerHTML=stocks.map(x=>row(x[0],x[1],x[2],(Math.random()-0.5)*2,"Stock",`selectStock('${x[0]}');show('Trade')`)).join("");return;}
 let q=(search.value||"").toUpperCase();
 let d=market.filter(x=>x.symbol.includes(q)).slice(0,60);
-list.innerHTML=d.length?d.map(x=>row(x.symbol.replace("USDT",""),x.symbol.replace("USDT",""),Number(x.lastPrice),Number(x.price24hPcnt)*100,vol(x.turnover24h),`selectCrypto('${x.symbol}');show('Trade')`)).join(""):"Ba a samu coin ba";
+list.innerHTML=d.length?d.map(x=>row(x.symbol.replace("USDT",""),x.symbol.replace("USDT",""),x.price,x.pc,vol(x.volume),`selectCrypto('${x.symbol}');show('Trade')`)).join(""):"Ba a samu coin ba";
 let w=watchCoins.map(s=>market.find(x=>x.symbol==s)).filter(Boolean);
-watch.innerHTML=w.map(x=>row(x.symbol.replace("USDT",""),x.symbol.replace("USDT",""),Number(x.lastPrice),Number(x.price24hPcnt)*100,vol(x.turnover24h),`selectCrypto('${x.symbol}');show('Trade')`)).join("");
+watch.innerHTML=w.length?w.map(x=>row(x.symbol.replace("USDT",""),x.symbol.replace("USDT",""),x.price,x.pc,vol(x.volume),`selectCrypto('${x.symbol}');show('Trade')`)).join(""):"Ana lodawa...";
 }
 function pnl(p){let now=prices[p.pair]||p.entry;return p.side*p.margin*p.lev*(now-p.entry)/p.entry;}
 function renderFutures(){
 let s=fCoin.value;fPrice.innerText=prices[s]?fmt(prices[s]):"...";
-positionsEl=document.getElementById("positions");
-positionsEl.innerHTML=positions.length?positions.map(p=>{let v=pnl(p),now=prices[p.pair]||p.entry;
+document.getElementById("positions").innerHTML=positions.length?positions.map(p=>{let v=pnl(p),now=prices[p.pair]||p.entry;
 return `<div class="card"><div style="display:flex;justify-content:space-between"><h3>${p.pair.replace("USDT","")} <span class="${p.side>0?'green':'red'}">${p.side>0?'LONG':'SHORT'} ${p.lev}x</span></h3><h3 class="${v>=0?'green':'red'}">$${v.toFixed(2)}</h3></div>
 <p style="color:#aaa">Margin $${p.margin} · Entry ${fmt(p.entry)} · Yanzu ${fmt(now)}</p>
 <button class="gold" onclick="closePos(${p.id})">Close Position</button></div>`}).join(""):"Babu position";
 }
+async function getJSON(url){let ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
+let r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw 0;return r.json();}
 async function load(){
 if(kind=="stock"){stocks=stocks.map(x=>[x[0],x[1],Math.max(1,x[2]*(1+(Math.random()-0.5)*0.002))]);renderMarkets();
 let st=stocks.find(x=>x[0]==cur);if(st){curPrice=st[2];let p=document.getElementById("price");if(p)p.innerText=fmt(curPrice);}return;}
 try{
-let ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
-let r=await fetch("https://api.bybit.com/v5/market/tickers?category=spot",{signal:ctl.signal});
-if(!r.ok)throw 0;let j=await r.json();
-market=j.result.list.filter(x=>x.symbol.endsWith("USDT")).sort((a,b)=>Number(b.turnover24h)-Number(a.turnover24h));
-market.forEach(x=>prices[x.symbol]=Number(x.lastPrice));
+let d=await getJSON("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&price_change_percentage=24h");
+market=d.filter(x=>x.current_price).map(x=>({symbol:x.symbol.toUpperCase()+"USDT",price:x.current_price,pc:x.price_change_percentage_24h||0,volume:x.total_volume||0}));
+}catch(e){
+try{
+let j=await getJSON("https://www.okx.com/api/v5/market/tickers?instType=SPOT");
+market=j.data.filter(x=>x.instId.endsWith("-USDT")).map(x=>({symbol:x.instId.replace("-",""),price:Number(x.last),
+pc:(Number(x.last)-Number(x.open24h))/Number(x.open24h)*100,volume:Number(x.volCcy24h)}))
+.sort((a,b)=>b.volume-a.volume);
+}catch(e2){if(!market.length){list.innerHTML="Farashi bai loda ba, jira kadan";watch.innerHTML="Farashi bai loda ba";}return;}
+}
+market.forEach(x=>prices[x.symbol]=x.price);
 renderMarkets();renderFutures();
 if(prices[cur]){curPrice=prices[cur];let p=document.getElementById("price");if(p)p.innerText=fmt(curPrice);}
-}catch(e){if(!market.length)list.innerHTML="Farashi bai loda ba, jira kadan";}
 }
-setInterval(load,3000);
+setInterval(load,15000);
 function login(){firebase.auth().signInWithEmailAndPassword(email.value,pass.value).catch(e=>alert(e.message))}
 async function reg(){let u=await firebase.auth().createUserWithEmailAndPassword(email.value,pass.value).catch(e=>alert(e.message));if(u)await db.collection("users").doc(u.user.uid).set({email:email.value,balance:10000,history:[],positions:[]});}
 async function demo(a){if(!user)return alert("Yi login tukuna");if(a<0&&balance<1000)return alert("Balance bai isa ba");
