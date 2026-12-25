@@ -4,6 +4,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://s3.tradingview.com/tv.js"></script>
 <style>
 body{background:#0d0d0d;color:#fff;font-family:Arial;margin:0;padding:0 14px 95px}
 header{position:sticky;top:0;z-index:8;background:#111;border-bottom:1px solid #f7a600;padding:13px 4px;display:none;justify-content:space-between;font-weight:900}
@@ -19,7 +20,8 @@ input,select{background:#232323;color:#fff;border:1px solid #333;padding:13px;bo
 .nav{position:fixed;bottom:0;left:0;right:0;background:#151515;display:flex;justify-content:space-around;align-items:end;padding:8px 2px 12px;border-top:1px solid #f7a600;z-index:9}
 .nav span{cursor:pointer;font-size:12px;text-align:center;color:#aaa;min-width:50px}
 .center{background:#f7a600;color:#000!important;width:56px;height:56px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;font-size:22px!important;margin-top:-30px;box-shadow:0 0 18px #f7a600}
-.page{display:none}.active{display:block}canvas{width:100%;height:230px}
+.page{display:none}.active{display:block}
+#cv,#cv2{height:430px}
 .toggle{display:flex;background:#232323;border-radius:9px;overflow:hidden}
 .toggle button{flex:1;margin:0;border-radius:9px;background:transparent;color:#fff}
 .toggle .onbuy{background:#20b26c}.toggle .onsell{background:#f6465d}
@@ -78,10 +80,10 @@ input[type=range]{accent-color:#f7a600;padding:0}
 <div class="small" style="text-align:right">24h High <b id="dhigh" style="color:#fff"></b><br>24h Low <b id="dlow" style="color:#fff"></b><br>
 24h Vol <b id="dvol" style="color:#fff"></b><br>Turnover <b id="dturn" style="color:#fff"></b></div></div>
 <p onclick="showPage('futures')"><span style="color:#f7a600">Futures</span> <b id="dfut"></b> <span class="up" id="dfutp"></span> <span style="float:right">›</span></p>
-<div class="tabs"><span onclick="setDays(1,this)">1m</span><span onclick="setDays(1,this)">15m</span><span onclick="setDays(1,this)">1h</span>
-<span onclick="setDays(7,this)">4h</span><span onclick="setDays(7,this)">1d</span><span class="on" onclick="setDays(30,this)">1W ▾</span><span>⚙</span></div>
+<div class="tabs"><span onclick="setTf('1',this)">1m</span><span onclick="setTf('15',this)">15m</span><span onclick="setTf('60',this)">1h</span>
+<span onclick="setTf('240',this)">4h</span><span onclick="setTf('D',this)">1d</span><span class="on" onclick="setTf('W',this)">1W ▾</span><span>⚙</span></div>
 <p class="small"><span style="color:#f7a600">BOLL(20,2)</span> UB:<span id="ub"></span> <span class="up">MB:<span id="mb"></span></span> <span style="color:#f7a600">LB:<span id="lb"></span></span></p>
-<canvas id="cv" width="700" height="400"></canvas>
+<div id="cv"></div>
 <p class="small">VOL(5,10) &nbsp; <span style="color:#f7a600">MA5</span> &nbsp; <span style="color:#c86bfa">MA10</span></p>
 <p class="small">MACD(12,26,9) &nbsp; <span style="color:#f7a600">MACD</span> &nbsp; <span class="down">DIF</span> &nbsp; <span style="color:#c86bfa">DEA</span></p>
 <div class="tabs"><span>VOL</span><span>SRL</span><span>MA</span><span>EMA</span><span class="on">BOLL</span><span>SAR</span><span>SuperTrend</span></div>
@@ -100,7 +102,7 @@ input[type=range]{accent-color:#f7a600;padding:0}
 <div class="row"><select id="tsym" style="width:58%;font-size:20px;font-weight:bold;background:#0d0d0d" onchange="pick(this.value);showPage('trade')"></select><span>📊 ⋯</span></div>
 <p id="tchange" class="up" style="margin:0"></p>
 <div class="tabs"><span>1s</span><span>10s</span><span>Line</span><span>1m</span><span>3m</span><span>5m</span><span>15m</span><span>30m</span><span class="on">1h</span><span>2h</span></div>
-<canvas id="cv2" width="700" height="300" style="height:170px"></canvas>
+<div id="cv2" style="height:300px"></div>
 <div class="tradeflex"><div class="left">
 <div class="toggle"><button id="buybtn" class="onbuy" onclick="setSide('buy')">Buy</button><button id="sellbtn" onclick="setSide('sell')">Sell</button></div>
 <select id="otype"><option>Limit</option><option>Market</option></select>
@@ -156,7 +158,7 @@ input[type=range]{accent-color:#f7a600;padding:0}
 <script>
 firebase.initializeApp({apiKey:"AIzaSyClkbj4tX25WM1JRWk9E_zIITWvjIVUdgU",authDomain:"mykati-exchange.firebaseapp.com",projectId:"mykati-exchange",storageBucket:"mykati-exchange.firebasestorage.app",messagingSenderId:"289685067874",appId:"1:289685067874:web:2d1451d2906ecc588d993b"});
 const auth=firebase.auth(),db=firebase.firestore(),ADMIN="izdanarewa3@gmail.com";
-let me=null,data=null,coins=[],prices={},prev={},bySym={},side="buy",cur="BTC",days=30,kind="crypto";
+let me=null,data=null,coins=[],prices={},prev={},bySym={},side="buy",cur="BTC",tf="W",kind="crypto",ws=null,lastRender=0;
 let stocks=[["NVDA","NVIDIA",141.83,0.78],["AAPL","Apple",232,0.4],["TSLA","Tesla",248,-1.2],["MSFT","Microsoft",428,0.6],["AMZN","Amazon",197,0.9],["META","Meta",585,1.1]];
 const fmt=n=>n==null?"-":Number(n).toLocaleString(undefined,{maximumFractionDigits:8});
 const short=n=>n>=1e9?(n/1e9).toFixed(2)+"B":n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(2)+"K":fmt(n);
@@ -164,17 +166,17 @@ async function register(){try{let r=await auth.createUserWithEmailAndPassword(em
 await db.collection("users").doc(r.user.uid).set({email:email.value.trim(),balance:10000,wallet:{},positions:[],history:["Account ya bude - $10,000 demo"]})}catch(e){msg.innerText=e.message}}
 async function login(){try{await auth.signInWithEmailAndPassword(email.value.trim(),pass.value)}catch(e){msg.innerText=e.message}}
 auth.onAuthStateChanged(u=>{me=u;if(u){document.getElementById("auth").style.display="none";app.style.display="block";head.style.display="flex";user.innerText=u.email;
-adminbtn.style.display=u.email==ADMIN?"block":"none";load();loadAds();
+adminbtn.style.display=u.email==ADMIN?"block":"none";load();loadAds();connectWS();tick();
 db.collection("users").doc(u.uid).onSnapshot(async d=>{data=d.data();
 if(!data){data={email:u.email,balance:10000,wallet:{},positions:[],history:["Account ya bude - $10,000 demo"]};await save()}
 data.positions=data.positions||[];data.wallet=data.wallet||{};data.history=data.history||[];data.balance=Number(data.balance||0);show()})}
 else{document.getElementById("auth").style.display="block";app.style.display="none";head.style.display="none"}});
 async function save(){await db.collection("users").doc(me.uid).set(data)}
 function showPage(id){document.querySelectorAll("#app .page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");window.scrollTo(0,0);show();
-if(id=="detail")chart(cv);if(id=="trade")chart(cv2);if(id=="admin")loadAdmin()}
+if(id=="detail")chart("cv");if(id=="trade")chart("cv2");if(id=="admin")loadAdmin()}
 function pick(s){cur=s;tsym.value=s;fsym.value=s;show()}
 function goTrade(s){setSide(s);showPage('trade')}
-function setDays(d,el){days=d;el.parentNode.querySelectorAll("span").forEach(x=>x.classList.remove("on"));el.classList.add("on");chart(cv)}
+function setTf(v,el){tf=v;el.parentNode.querySelectorAll("span").forEach(x=>x.classList.remove("on"));el.classList.add("on");chart("cv")}
 function mode(k,el){kind=k;document.querySelectorAll("#kindTabs span").forEach(s=>s.classList.remove("on"));el.classList.add("on");render()}
 function deposit(){data.balance+=1000;data.history.unshift("Deposit $1000 demo");save()}
 function withdraw(){if(data.balance<1000)return alert("Balance bai isa ba");data.balance-=1000;data.history.unshift("Withdraw $1000 demo");save()}
@@ -247,20 +249,10 @@ function bookGen(){let p=prices[cur]||1,a="",b="";
 for(let i=5;i>0;i--)a+=`<div class="bookrow"><span class="down">${fmt(p*(1+i/2000))}</span><span>${(Math.random()*90000).toFixed(0)}</span></div>`;
 for(let i=1;i<6;i++)b+=`<div class="bookrow"><span class="up">${fmt(p*(1-i/2000))}</span><span>${(Math.random()*90000).toFixed(0)}</span></div>`;
 asks.innerHTML=a;bids.innerHTML=b}
-async function chart(el){let c=bySym[cur];if(!c||!c.id)return;try{
-let r=await fetch("https://api.coingecko.com/api/v3/coins/"+c.id+"/ohlc?vs_currency=usd&days="+days);let d=await r.json();
-if(!Array.isArray(d))return;
-let x=el.getContext("2d"),H=el.height;x.clearRect(0,0,700,H);
-let hi=Math.max(...d.map(v=>v[2])),lo=Math.min(...d.map(v=>v[3])),w=700/d.length;
-x.fillStyle="rgba(247,166,0,0.16)";x.font="bold 44px Arial";x.textAlign="center";
-x.fillText("MYKATI EXCHANGE",350,H/2);x.textAlign="left";
-x.strokeStyle="#262626";for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,i*H/5);x.lineTo(700,i*H/5);x.stroke()}
-x.strokeStyle="#f7a600";x.beginPath();
-d.forEach((v,i)=>{let y=H-20-(v[4]-lo)/(hi-lo||1)*(H-40);i?x.lineTo(i*w+w/2,y):x.moveTo(i*w+w/2,y)});x.stroke();
-d.forEach((v,i)=>{let y=t=>H-20-(t-lo)/(hi-lo||1)*(H-40),up=v[4]>=v[1];
-x.strokeStyle=x.fillStyle=up?"#20b26c":"#f6465d";
-x.beginPath();x.moveTo(i*w+w/2,y(v[2]));x.lineTo(i*w+w/2,y(v[3]));x.stroke();
-x.fillRect(i*w+1,y(Math.max(v[1],v[4])),Math.max(1,w-2),Math.max(2,Math.abs(y(v[1])-y(v[4]))))})}catch(e){}}
+function chart(id){let el=document.getElementById(id);el.innerHTML="";
+new TradingView.widget({container_id:id,symbol:"BINANCE:"+cur+"USDT",interval:tf,theme:"dark",style:"1",locale:"en",autosize:true,
+allow_symbol_change:false,hide_side_toolbar:false,hide_top_toolbar:true,
+studies:["BB@tv-basicstudies","MASimple@tv-basicstudies","RSI@tv-basicstudies","MACD@tv-basicstudies"]})}
 function setupCoins(){bySym={};tsym.innerHTML="";fsym.innerHTML="";
 coins.forEach(c=>{let s=c.symbol.toUpperCase();c.symbol=s;if(!prices[s])prices[s]=c.current_price;bySym[s]=c;
 tsym.innerHTML+=`<option value="${s}">${s}/USDT ▾</option>`;fsym.innerHTML+=`<option>${s}</option>`});
@@ -268,9 +260,8 @@ prices["USDT"]=1;if(!bySym[cur])cur="BTC";tsym.value=cur;fsym.value=cur;render()
 async function getJSON(url){let ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
 let r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw 0;return r.json()}
 async function loadGateCoins(){let j=await getJSON("https://api.gateio.ws/api/v4/spot/tickers");
-let names={BTC:"bitcoin",ETH:"ethereum",SOL:"solana",XRP:"ripple",DOGE:"dogecoin",ADA:"cardano",SUI:"sui",LTC:"litecoin",LINK:"chainlink",AVAX:"avalanche-2"};
 coins=j.filter(x=>x.currency_pair.endsWith("_USDT")).map(x=>{let s=x.currency_pair.replace("_USDT",""),p=Number(x.last);
-return{id:names[s]||"",symbol:s,name:s,current_price:p,high_24h:Number(x.high_24h),low_24h:Number(x.low_24h),
+return{id:"",symbol:s,name:s,current_price:p,high_24h:Number(x.high_24h),low_24h:Number(x.low_24h),
 total_volume:Number(x.quote_volume),market_cap:0,market_cap_rank:0,circulating_supply:0,ath:p,atl:p,
 price_change_percentage_24h:Number(x.change_percentage)}})
 .sort((a,b)=>b.total_volume-a.total_volume).slice(0,100);
@@ -278,25 +269,34 @@ coins.forEach(c=>prices[c.symbol]=c.current_price);setupCoins()}
 async function load(){try{
 let coins2=await getJSON("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1");
 if(!Array.isArray(coins2)||!coins2.length)throw 0;coins=coins2;setupCoins();tick();
-}catch(e){try{await loadGateCoins()}catch(e2){list.innerText="Farashi bai loda ba, duba internet"}}}
+}catch(e){try{await loadGateCoins();tick()}catch(e2){list.innerText="Farashi bai loda ba, duba internet"}}}
 function applyTick(s,p,hi,lo,ch){if(bySym[s]&&p>0){prices[s]=p;
 if(hi)bySym[s].high_24h=hi;if(lo)bySym[s].low_24h=lo;
 if(ch!=null&&!isNaN(ch))bySym[s].price_change_percentage_24h=ch}}
-async function tick(){prev={...prices};let ok=false;
-try{let j=await getJSON("https://api.gateio.ws/api/v4/spot/tickers");
+function connectWS(){try{
+ws=new WebSocket("wss://data-stream.binance.vision/ws/!miniTicker@arr");
+ws.onmessage=e=>{let arr=JSON.parse(e.data);prev={...prices};
+arr.forEach(x=>{if(x.s.endsWith("USDT")){let s=x.s.replace(/USDT$/,""),p=Number(x.c),o=Number(x.o);
+applyTick(s,p,Number(x.h),Number(x.l),o?(p-o)/o*100:null)}});
+let now=Date.now();livetime.innerText=new Date().toLocaleTimeString();
+if(now-lastRender>1000){lastRender=now;render();show()}};
+ws.onclose=()=>setTimeout(connectWS,3000);
+ws.onerror=()=>{try{ws.close()}catch(e){}};
+}catch(e){}}
+async function tick(){if(!coins.length)return;prev={...prices};let ok=false;
+try{let j=await getJSON("https://data-api.binance.vision/api/v3/ticker/24hr");
+j.forEach(x=>{if(x.symbol.endsWith("USDT"))
+applyTick(x.symbol.replace(/USDT$/,""),Number(x.lastPrice),Number(x.highPrice),Number(x.lowPrice),Number(x.priceChangePercent))});ok=true}catch(e){}
+if(!ok)try{let j=await getJSON("https://api.gateio.ws/api/v4/spot/tickers");
 j.forEach(x=>{if(x.currency_pair.endsWith("_USDT"))
 applyTick(x.currency_pair.replace("_USDT",""),Number(x.last),Number(x.high_24h),Number(x.low_24h),Number(x.change_percentage))});ok=true}catch(e){}
 if(!ok)try{let j=await getJSON("https://api.mexc.com/api/v3/ticker/24hr");
 j.forEach(x=>{if(x.symbol.endsWith("USDT"))
 applyTick(x.symbol.replace(/USDT$/,""),Number(x.lastPrice),Number(x.highPrice),Number(x.lowPrice),Number(x.priceChangePercent)*100)});ok=true}catch(e){}
-if(!ok)try{let j=await getJSON("https://www.okx.com/api/v5/market/tickers?instType=SPOT");
-j.data.forEach(x=>{if(x.instId.endsWith("-USDT")){let p=Number(x.last);
-applyTick(x.instId.replace("-USDT",""),p,Number(x.high24h),Number(x.low24h),(p-Number(x.open24h))/Number(x.open24h)*100)}});ok=true}catch(e){}
-if(!coins.length&&ok){try{await loadGateCoins()}catch(e){}return}
-livetime.innerText=(ok?"":"ba live ")+new Date().toLocaleTimeString();
+livetime.innerText=new Date().toLocaleTimeString();
 stocks=stocks.map(x=>[x[0],x[1],Math.max(1,x[2]*(1+(Math.random()-0.5)*0.002)),x[3]]);
 nvda.innerText="$"+stocks[0][2].toFixed(2);
 render();show()}
-setInterval(()=>{if(me)tick()},3000);
+setInterval(()=>{if(me)tick()},2000);
 setInterval(()=>{if(me)load()},60000);
 </script></body></html>
