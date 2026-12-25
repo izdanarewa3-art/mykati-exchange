@@ -35,6 +35,7 @@ input,select{background:#232323;color:#fff;border:1px solid #333;padding:13px;bo
 .logo i{background:#f7a600;color:#000;font-style:normal;font-weight:900;border-radius:9px;padding:4px 10px;font-size:24px}
 .logo span{font-size:26px;font-weight:900;letter-spacing:1px}.logo b{color:#f7a600}
 input[type=range]{accent-color:#f7a600;padding:0}
+.live{color:#20b26c;font-weight:bold}
 </style></head><body>
 <header id="head"><div><b>MYKATI</b> EXCHANGE</div><div id="hbal">Login</div></header>
 
@@ -49,7 +50,7 @@ input[type=range]{accent-color:#f7a600;padding:0}
 <div id="home" class="page active">
 <div class="row" style="margin-top:12px"><span style="font-size:24px">👤</span><span class="pill"><b>Exchange</b> &nbsp; Money</span><span>🔔</span></div>
 <div class="logo"><i>M</i> <span>MYKATI <b>EXCHANGE</b></span><div class="small">Trade Spot • Futures • P2P</div></div>
-<p class="small" id="user"></p>
+<p class="small"><span id="user"></span> &nbsp; <span class="live">● LIVE</span> <span id="livetime" class="small"></span></p>
 <div class="tabs"><span class="on">Trends</span><span>Market Brief</span></div>
 <div class="grid">
 <div class="card">Simple Earn<br><br><b class="up">◉ 4.00%</b> <span class="small">APR</span></div>
@@ -155,7 +156,7 @@ input[type=range]{accent-color:#f7a600;padding:0}
 <script>
 firebase.initializeApp({apiKey:"AIzaSyClkbj4tX25WM1JRWk9E_zIITWvjIVUdgU",authDomain:"mykati-exchange.firebaseapp.com",projectId:"mykati-exchange",storageBucket:"mykati-exchange.firebasestorage.app",messagingSenderId:"289685067874",appId:"1:289685067874:web:2d1451d2906ecc588d993b"});
 const auth=firebase.auth(),db=firebase.firestore(),ADMIN="izdanarewa3@gmail.com";
-let me=null,data=null,coins=[],prices={},bySym={},side="buy",cur="BTC",days=30,kind="crypto";
+let me=null,data=null,coins=[],prices={},prev={},bySym={},side="buy",cur="BTC",days=30,kind="crypto";
 let stocks=[["NVDA","NVIDIA",141.83,0.78],["AAPL","Apple",232,0.4],["TSLA","Tesla",248,-1.2],["MSFT","Microsoft",428,0.6],["AMZN","Amazon",197,0.9],["META","Meta",585,1.1]];
 const fmt=n=>n==null?"-":Number(n).toLocaleString(undefined,{maximumFractionDigits:8});
 const short=n=>n>=1e9?(n/1e9).toFixed(2)+"B":n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(2)+"K":fmt(n);
@@ -184,9 +185,9 @@ function show(){if(!data||!coins.length)return;bal.innerText=data.balance.toFixe
 let w=Object.entries(data.wallet||{}).filter(x=>x[1]>0.0000001);
 holdings.innerHTML=w.length?w.map(x=>`<div class="coin row"><b>${x[0]}</b><span>${x[1].toFixed(4)}<br><span class="small">$${(x[1]*(prices[x[0]]||0)).toFixed(2)}</span></span></div>`).join(""):"babu coin tukuna";
 hist.innerHTML=(data.history||[]).join("<br>");hist2.innerHTML=hist.innerHTML;
-let c=bySym[cur]||coins[0],p=c.current_price,ch=c.price_change_percentage_24h||0;
+let c=bySym[cur]||coins[0],p=prices[cur]||c.current_price,ch=c.price_change_percentage_24h||0;
 dtitle.innerText=cur+"/USDT";dname.innerText=c.name;ovname.innerText=cur+" ("+c.name+")";
-dprice.innerText=fmt(p);dprice.className=ch>=0?"up":"down";dprice.style.fontSize="36px";
+dprice.innerText=fmt(p);dprice.className=prev[cur]&&p<prev[cur]?"down":"up";dprice.style.fontSize="36px";
 dprice2.innerText="$"+fmt(p);dchange.innerText=(ch>=0?"+":"")+ch.toFixed(2)+"%";dchange.className=ch>=0?"up":"down";
 dhigh.innerText=fmt(c.high_24h);dlow.innerText=fmt(c.low_24h);dvol.innerText=short(c.total_volume);dturn.innerText="$"+short(c.total_volume);
 dfut.innerText=cur+"USDT";dfutp.innerText=fmt(p)+" "+(ch>=0?"+":"")+ch.toFixed(2)+"%";
@@ -195,7 +196,8 @@ keydata.innerHTML=[["Ranking","No."+(c.market_cap_rank||"-")],["Market Cap","$"+
 ["Circulating Supply",short(c.circulating_supply)+" "+cur],["All-Time High","$"+fmt(c.ath)],
 ["All-Time Low","$"+fmt(c.atl)],["24h Volume","$"+short(c.total_volume)]]
 .map(x=>`<div class="stat row"><span class="small">${x[0]}</span><b>${x[1]}</b></div>`).join("");
-tpricein.value=p;midprice.innerText=fmt(p);midusd.innerText="≈ $"+fmt(p);amtsym.innerText=cur;
+if(document.activeElement!=tpricein)tpricein.value=p;
+midprice.innerText=fmt(p);midprice.className=prev[cur]&&p<prev[cur]?"down":"up";midusd.innerText="≈ $"+fmt(p);amtsym.innerText=cur;
 tchange.innerText=(ch>=0?"+":"")+ch.toFixed(2)+"%";tchange.className=ch>=0?"up":"down";
 avail.innerText=side=="buy"?data.balance.toFixed(2)+" USDT":((data.wallet[cur]||0).toFixed(6)+" "+cur);
 maxbuy.innerText=(data.balance/p).toFixed(6)+" "+cur;
@@ -232,10 +234,11 @@ if(kind=="stock"){list.innerHTML=stocks.filter(x=>x[0].includes(q)).map(x=>
 <span style="text-align:right"><b>${fmt(x[2])}</b><br><span class="small">$${fmt(x[2])}</span></span>
 <span class="badge" style="background:${x[3]>=0?'#20b26c':'#f6465d'}">${x[3]>=0?'+':''}${x[3].toFixed(2)}%</span></div>`).join("");return}
 list.innerHTML=coins.filter(c=>c.symbol.toUpperCase().includes(q)||c.name.toUpperCase().includes(q)).map(c=>{
-let ch=c.price_change_percentage_24h||0,s=c.symbol.toUpperCase();
+let ch=c.price_change_percentage_24h||0,s=c.symbol.toUpperCase(),p=prices[s]||c.current_price;
+let cls=prev[s]?(p>prev[s]?"up":p<prev[s]?"down":""):"";
 return `<div class="coin row" onclick="pick('${s}');showPage('detail')">
 <span><b>${s}</b> <span class="small">/ USDT</span><br><span class="small">${c.name} · ${short(c.total_volume)}</span></span>
-<span style="text-align:right"><b>${fmt(c.current_price)}</b><br><span class="small">$${fmt(c.current_price)}</span></span>
+<span style="text-align:right"><b class="${cls}">${fmt(p)}</b><br><span class="small">$${fmt(p)}</span></span>
 <span class="badge" style="background:${ch>=0?'#20b26c':'#f6465d'}">${ch>=0?'+':''}${ch.toFixed(2)}%</span></div>`}).join("")}
 function bookGen(){let p=prices[cur]||1,a="",b="";
 for(let i=5;i>0;i--)a+=`<div class="bookrow"><span class="down">${fmt(p*(1+i/2000))}</span><span>${(Math.random()*90000).toFixed(0)}</span></div>`;
@@ -255,12 +258,21 @@ x.strokeStyle=x.fillStyle=up?"#20b26c":"#f6465d";
 x.beginPath();x.moveTo(i*w+w/2,y(v[2]));x.lineTo(i*w+w/2,y(v[3]));x.stroke();
 x.fillRect(i*w+1,y(Math.max(v[1],v[4])),Math.max(1,w-2),Math.max(2,Math.abs(y(v[1])-y(v[4]))))})}catch(e){}}
 async function load(){try{let r=await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1");coins=await r.json();
-prices={};bySym={};tsym.innerHTML="";fsym.innerHTML="";
-coins.forEach(c=>{let s=c.symbol.toUpperCase();prices[s]=c.current_price;bySym[s]=c;
+bySym={};tsym.innerHTML="";fsym.innerHTML="";
+coins.forEach(c=>{let s=c.symbol.toUpperCase();if(!prices[s])prices[s]=c.current_price;bySym[s]=c;
 tsym.innerHTML+=`<option value="${s}">${s}/USDT ▾</option>`;fsym.innerHTML+=`<option>${s}</option>`});
-prices["USDT"]=1;tsym.value=cur;fsym.value=cur;
+prices["USDT"]=1;tsym.value=cur;fsym.value=cur;render();show();tick()}catch(e){list.innerText="Internet ya ki, jira kadan"}}
+async function tick(){try{
+let r=await fetch("https://www.okx.com/api/v5/market/tickers?instType=SPOT");let j=await r.json();
+prev={...prices};
+j.data.forEach(x=>{if(x.instId.endsWith("-USDT")){let s=x.instId.replace("-USDT","");
+if(bySym[s]){prices[s]=Number(x.last);
+bySym[s].high_24h=Number(x.high24h);bySym[s].low_24h=Number(x.low24h);
+bySym[s].price_change_percentage_24h=(Number(x.last)-Number(x.open24h))/Number(x.open24h)*100}}});
+livetime.innerText=new Date().toLocaleTimeString();
 stocks=stocks.map(x=>[x[0],x[1],Math.max(1,x[2]*(1+(Math.random()-0.5)*0.002)),x[3]]);
 nvda.innerText="$"+stocks[0][2].toFixed(2);
-render();show()}catch(e){list.innerText="Internet ya ki, jira kadan"}}
-setInterval(()=>{if(me)load()},30000);
+render();show()}catch(e){}}
+setInterval(()=>{if(me)tick()},3000);
+setInterval(()=>{if(me)load()},60000);
 </script></body></html>
