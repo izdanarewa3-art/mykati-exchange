@@ -135,9 +135,9 @@ a{color:#ffd95e}
 <div id="tariqalist"></div></div>
 
 <div id="aipage" class="page"><h1 style="margin-top:14px">🤖 AI Tambaya</h1>
-<p class="small">Ka tambaye shi komai: addini, tarihi, kimiyya, lissafi, rayuwa. Zai amsa da Hausa.</p>
+<p class="small">Ka tambaye shi komai: addini, tarihi, kimiyya, lissafi, rayuwa.</p>
 <div id="chatbox">
-<div class="bubble ai">Assalamu alaikum Ibrahim 👋 Ni ne AI na TOP WORLD HADITH UNIVERSITY. Ka tambaye ni komai, misali: Wanene Ibn Kathir? Menene babban birnin Najeriya? 25 x 4 nawa ne?</div>
+<div class="bubble ai">Assalamu alaikum Ibrahim 👋 Ka tambaye ni komai, misali: Wanene Ibn Kathir? Menene babban birnin Najeriya?</div>
 </div>
 <div class="chatbar"><div class="row">
 <input id="chatq" placeholder="Ka rubuta tambayarka..." style="width:72%"
@@ -251,13 +251,11 @@ return '<div class="hitem"><div class="row"><b>'+bookName+" "+(h.hadithnumber||"
 '<p class="small"><b>Dalili da Malamai:</b><br>'+(h._dalili||dalili(book,h))+"</p>"+
 '<div class="gradefoot '+gr[1]+'">'+gr[2]+" "+gr[0]+"</div></div>"}
 async function translateHausa(text){
-let chunks=text.match(/[^.!?]+[.!?]+/g)||[text],out="";
-for(let c of chunks){
 try{
-let r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(c.trim())+"&langpair=en|ha");
-let j=await r.json();out+=(j.responseData.translatedText||c)+" "}
-catch(e){out+=c+" "}}
-return out.trim()}
+let r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ha&dt=t&q="+encodeURIComponent(text));
+let j=await r.json();
+return j[0].map(x=>x[0]).join("")}
+catch(e){return text}}
 async function fassaraHausa(id,btn){
 let el=$(id);
 el.innerHTML="<p class='small'>Ina fassara...</p>";
