@@ -4,17 +4,17 @@
 <link rel="icon" href="IMG-20261225-WA0113.webp">
 <style>
 *{box-sizing:border-box}
-body{background:linear-gradient(180deg,#04140c,#07251a 40%,#0a1a2e);color:#fff;font-family:Arial;margin:0;padding:0 14px 95px;min-height:100vh}
+body{background:linear-gradient(180deg,#02120a,#052e16 45%,#02120a);color:#fff;font-family:Arial;margin:0;padding:0 14px 95px;min-height:100vh}
 h1{font-size:22px;margin:6px 0}
-.card{background:linear-gradient(145deg,#102b1e,#0d2136);border:1px solid #d4af37;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.card{background:linear-gradient(145deg,#052e16,#0f5132);border:1px solid #d4af37;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 .gold{color:#ffd95e}
-button{background:linear-gradient(90deg,#ffd95e,#f7a600);color:#000;border:0;padding:11px 16px;border-radius:22px;font-weight:bold;margin:4px}
-.dark{background:#1a4d33;color:#fff}
-input,select{background:#0b1d13;color:#fff;border:1px solid #d4af37;padding:13px;border-radius:14px;width:90%;margin:5px 0;font-size:15px}
+button{background:linear-gradient(90deg,#ffd95e,#d4af37);color:#000;border:0;padding:11px 16px;border-radius:22px;font-weight:bold;margin:4px}
+.dark{background:#14532d;color:#fff;border:1px solid #d4af37}
+input,select{background:#02120a;color:#fff;border:1px solid #d4af37;padding:13px;border-radius:14px;width:90%;margin:5px 0;font-size:15px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.small{color:#b7d3c2;font-size:13px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(90deg,#04140c,#0a2e1f,#0a1a2e);display:flex;justify-content:space-around;padding:10px 2px 14px;border-top:2px solid #d4af37;z-index:9}
-.nav span{cursor:pointer;font-size:11px;text-align:center;color:#b7d3c2;min-width:48px}
+.small{color:#d6e8da;font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(90deg,#02120a,#052e16,#02120a);display:flex;justify-content:space-around;padding:10px 2px 14px;border-top:2px solid #d4af37;z-index:9}
+.nav span{cursor:pointer;font-size:11px;text-align:center;color:#d6e8da;min-width:48px}
 .nav .on{color:#ffd95e;font-weight:bold}
 .page{display:none}.active{display:block}
 .logo{text-align:center;margin:16px 0}
@@ -23,34 +23,34 @@ input,select{background:#0b1d13;color:#fff;border:1px solid #d4af37;padding:13px
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .book{cursor:pointer;text-align:center}
 .book div{font-size:42px;margin-bottom:8px}
-.c1{background:linear-gradient(145deg,#14532d,#16a34a)}
-.c2{background:linear-gradient(145deg,#1e3a8a,#2563eb)}
-.c3{background:linear-gradient(145deg,#7c2d12,#ea580c)}
-.c4{background:linear-gradient(145deg,#581c87,#9333ea)}
+.c1{background:linear-gradient(145deg,#052e16,#14532d);border:2px solid #d4af37}
+.c2{background:linear-gradient(145deg,#14532d,#166534);border:2px solid #ffd95e}
+.c3{background:linear-gradient(145deg,#052e16,#0f5132);border:2px solid #d4af37}
+.c4{background:linear-gradient(145deg,#713f12,#a16207);border:2px solid #ffd95e}
 .badge{padding:5px 12px;border-radius:20px;font-weight:bold;font-size:12px;color:#000}
-.sahih{background:#20b26c;color:#fff}.hasan{background:#f7a600}.daif{background:#f6465d;color:#fff}.unknown{background:#5a6b60;color:#fff}
+.sahih{background:#16a34a;color:#fff}.hasan{background:#f7a600}.daif{background:#b91c1c;color:#fff}.unknown{background:#5a6b60;color:#fff}
 .gradefoot{text-align:center;font-weight:900;font-size:17px;padding:10px;border-radius:12px;margin-top:10px}
 .arabic{font-size:21px;line-height:1.9;text-align:right;direction:rtl}
 .hadith{line-height:1.7}
 .hausa{background:#fff8dc;border:1px solid #d4af37;border-radius:12px;padding:12px;line-height:1.7;color:#222}
 .tabs{display:flex;gap:14px;font-weight:bold;margin:14px 0;overflow-x:auto;white-space:nowrap}
-.tabs span{cursor:pointer;color:#b7d3c2;padding-bottom:6px}.tabs .on{color:#ffd95e;border-bottom:3px solid #ffd95e}
-.chip{display:inline-block;background:#1a4d33;border:1px solid #ffd95e;border-radius:20px;padding:8px 14px;margin:4px;cursor:pointer}
-.mushaf{background:linear-gradient(180deg,#fffbe8,#fdf0c0);color:#222;border:4px double #d4af37;border-radius:16px;padding:22px 18px;box-shadow:0 8px 25px rgba(0,0,0,.4)}
+.tabs span{cursor:pointer;color:#d6e8da;padding-bottom:6px}.tabs .on{color:#ffd95e;border-bottom:3px solid #ffd95e}
+.chip{display:inline-block;background:#14532d;border:1px solid #ffd95e;border-radius:20px;padding:8px 14px;margin:4px;cursor:pointer}
+.mushaf{background:linear-gradient(180deg,#fffbe8,#fdf0c0);color:#222;border:4px double #d4af37;border-radius:16px;padding:22px 18px}
 .mushaf .arabic{color:#111;font-size:23px;line-height:2}
 .mushaf .hadith{color:#333}.mushaf .small{color:#666}
 .hitem{border-bottom:2px solid #e5d9a8;padding:16px 0}
 .hitem:last-child{border-bottom:0}
 .pageno{text-align:center;font-weight:bold;color:#8a6d1f;border-top:1px solid #d4af37;padding-top:10px;margin-top:6px}
-.pagebar{position:sticky;bottom:78px;background:#04140c;padding:10px 0}
+.pagebar{position:sticky;bottom:78px;background:#02120a;padding:10px 0}
 .ayah{font-size:26px;line-height:2.2;text-align:right;direction:rtl;color:#111}
 .ayahno{color:#8a6d1f;font-size:18px}
 a{color:#ffd95e}
 #chatbox{min-height:45vh}
 .bubble{max-width:88%;padding:13px 15px;border-radius:20px;margin:10px 0;line-height:1.65;white-space:pre-wrap}
-.me{background:linear-gradient(90deg,#16a34a,#15803d);margin-left:auto;border-bottom-right-radius:5px}
-.ai{background:linear-gradient(145deg,#1e293b,#334155);border:1px solid #ffd95e;border-bottom-left-radius:5px}
-.chatbar{position:sticky;bottom:78px;background:#04140c;padding:8px 0}
+.me{background:linear-gradient(90deg,#a16207,#d4af37);color:#000;margin-left:auto;border-bottom-right-radius:5px}
+.ai{background:linear-gradient(145deg,#052e16,#14532d);border:1px solid #ffd95e;border-bottom-left-radius:5px}
+.chatbar{position:sticky;bottom:78px;background:#02120a;padding:8px 0}
 </style></head><body>
 
 <div id="home" class="page active">
@@ -60,9 +60,9 @@ a{color:#ffd95e}
 <p style="font-size:20px">جامعة الحديث العالمية</p></div>
 <div class="grid">
 <div class="card book c1" onclick="navGo('quranpage',1);loadSurahs()"><div>🕌</div><b>Al-Qur'ani</b><br><span class="small">Hafs, Warsh, Qalun, Duri</span></div>
-<div class="card book c2" onclick="navGo('librarypage',3)"><div>📚</div><b>Babban Laburare</b><br><span class="small">Sira, Fiqhu, Fatawa</span></div>
-<div class="card book c3" onclick="navGo('tariqapage',3)"><div>📿</div><b>Dariku</b><br><span class="small">Qadiriyya, Tijjaniyya</span></div>
-<div class="card book c4" onclick="navGo('aipage',4)"><div>🤖</div><b>AI Tambaya</b><br><span class="small">Ka tambaye shi komai</span></div>
+<div class="card book c2" onclick="navGo('hadithpage',2)"><div>📖</div><b>Hadisi</b><br><span class="small">Bukhari, Muslim, Abu Dawud</span></div>
+<div class="card book c3" onclick="libQuick('seerah prophet biography')"><div>🌙</div><b>Sirah</b><br><span class="small">Tarihin Annabi ﷺ</span></div>
+<div class="card book c4" onclick="libQuick('fiqh islamic law')"><div>⚖️</div><b>Fiqihu</b><br><span class="small">Hanafi, Maliki, Shafi'i, Hanbali</span></div>
 </div>
 <div class="card"><b>🤖 Nema kamar Google</b>
 <p class="small">Ka rubuta ma'ana da Hausa, misali: kasuwa, riba, hakuri</p>
@@ -75,11 +75,14 @@ a{color:#ffd95e}
 <span class="chip" onclick="quick('riba')">Riba</span>
 <span class="chip" onclick="quick('aure')">Aure</span>
 </div><div id="airesults"></div></div>
-<h3>📖 Littattafan Hadisi</h3>
+</div>
+
+<div id="hadithpage" class="page"><h1 style="margin-top:14px">📖 Littattafan Hadisi</h1>
 <div class="tabs">
 <span class="on" onclick="cat('sunni',this)">Sunni</span>
 <span onclick="cat('shia',this)">Shi'a</span>
-<span onclick="cat('madhhab',this)">Mazhabobi</span></div>
+<span onclick="cat('madhhab',this)">Mazhabobi</span>
+<span onclick="navGo('tariqapage',3)">Dariku</span></div>
 <div id="catnote" class="small"></div>
 <div class="grid" id="booklist"></div>
 <div id="extralist"></div>
@@ -102,7 +105,7 @@ a{color:#ffd95e}
 
 <div id="readerpage" class="page">
 <div class="row" style="margin-top:14px">
-<span onclick="showPage('home')" style="font-size:26px;cursor:pointer">‹</span>
+<span onclick="navGo('hadithpage',2)" style="font-size:26px;cursor:pointer">‹</span>
 <b id="readertitle"></b><span class="small" id="readerbangare"></span></div>
 <p class="small" id="readerprog" style="text-align:center"></p>
 <div id="readerbody"><div class="mushaf">Ina bude littafin...</div></div>
@@ -116,12 +119,12 @@ a{color:#ffd95e}
 </div></div>
 
 <div id="librarypage" class="page"><h1 style="margin-top:14px">📚 Babban Laburare</h1>
-<div class="card c2">
+<div class="card c1">
 <div class="row"><input id="libq" placeholder="Sunan littafi ko malami" style="width:68%">
 <button onclick="searchLibrary()">Nema</button></div>
 <div>
-<span class="chip" onclick="libQuick('seerah prophet biography')">Sira</span>
-<span class="chip" onclick="libQuick('fiqh islamic law')">Fiqhu</span>
+<span class="chip" onclick="libQuick('seerah prophet biography')">Sirah</span>
+<span class="chip" onclick="libQuick('fiqh islamic law')">Fiqihu</span>
 <span class="chip" onclick="libQuick('fatwa')">Fatawa</span>
 <span class="chip" onclick="libQuick('sufism tasawwuf')">Sufaye</span>
 <span class="chip" onclick="libQuick('tafsir quran')">Tafsiri</span>
@@ -132,9 +135,9 @@ a{color:#ffd95e}
 <div id="tariqalist"></div></div>
 
 <div id="aipage" class="page"><h1 style="margin-top:14px">🤖 AI Tambaya</h1>
-<p class="small">Ka tambaye shi komai da Hausa. Idan addini ne, zai kawo dalili, ba fatawa ba.</p>
+<p class="small">Ka tambaye shi komai: addini, tarihi, kimiyya, lissafi, rayuwa. Zai amsa da Hausa.</p>
 <div id="chatbox">
-<div class="bubble ai">Assalamu alaikum Ibrahim 👋 Ni ne AI na TOP WORLD HADITH UNIVERSITY. Ka tambaye ni komai, misali: Wanene Ibn Kathir? Menene hukuncin riba? Kawo min hadisi akan kasuwa.</div>
+<div class="bubble ai">Assalamu alaikum Ibrahim 👋 Ni ne AI na TOP WORLD HADITH UNIVERSITY. Ka tambaye ni komai, misali: Wanene Ibn Kathir? Menene babban birnin Najeriya? 25 x 4 nawa ne?</div>
 </div>
 <div class="chatbar"><div class="row">
 <input id="chatq" placeholder="Ka rubuta tambayarka..." style="width:72%"
@@ -144,13 +147,13 @@ onkeydown="if(event.key=='Enter')sendChat()">
 <div id="about" class="page"><h1 style="margin-top:14px">🏛️ Game da Jami'ar</h1>
 <div class="logo"><img src="IMG-20261225-WA0113.webp" style="width:180px;height:180px"></div>
 <div class="card"><b>TOP WORLD HADITH UNIVERSITY</b>
-<p class="hadith">Qur'ani da kira'o'i, hadisi Sunni da Shi'a, mazhabobi, dariku, babban laburare, AI tambaya.</p>
-<p class="small">AI na iya yin kuskure, ka tantance amsarsa da malami.</p></div></div>
+<p class="hadith">Qur'ani, hadisi, sirah, fiqihu, mazhabobi, dariku, AI tambaya.</p>
+<p class="small">AI na iya yin kuskure, ka tantance amsarsa.</p></div></div>
 
 <div class="nav">
 <span class="on" onclick="navGo('home',0)">🏠<br>Home</span>
 <span onclick="navGo('quranpage',1);loadSurahs()">🕌<br>Qur'ani</span>
-<span onclick="navGo('home',2);window.scrollTo(0,900)">📖<br>Hadisi</span>
+<span onclick="navGo('hadithpage',2)">📖<br>Hadisi</span>
 <span onclick="navGo('librarypage',3)">📚<br>Laburare</span>
 <span onclick="navGo('aipage',4)">🤖<br>AI</span>
 <span onclick="navGo('about',5)">🏛️<br>Jami'a</span></div>
@@ -197,7 +200,7 @@ let TARIQA=[
 ["Mouridiyya","المريدية","Amadou Bamba","Qasa'id Amadou Bamba","mouride amadou bamba"],
 ["Sanusiyya","السنوسية","Muhammad as-Sanusi","As-Salsabil al-Mu'in","sanusiyya"],
 ["Khalwatiyya","الخلوتية","Umar al-Khalwati","Risala al-Khalwatiyya","khalwatiyya"]];
-let cache={},hausaCache={},chatHistory=[];
+let cache={},chatHistory=[];
 let reader={book:null,name:"",bangare:"SUNNI",list:[],ara:{},page:0};
 let TOPICS={
 kasuwa:["market","trade","buying","selling","merchant"],
@@ -247,16 +250,19 @@ return '<div class="hitem"><div class="row"><b>'+bookName+" "+(h.hadithnumber||"
 '<div id="'+hid+'"></div>'+
 '<p class="small"><b>Dalili da Malamai:</b><br>'+(h._dalili||dalili(book,h))+"</p>"+
 '<div class="gradefoot '+gr[1]+'">'+gr[2]+" "+gr[0]+"</div></div>"}
-async function fassaraHausa(id,btn){
-let el=$(id),text=decodeURIComponent(btn.dataset.text);
-el.innerHTML="<p class='small'>Ina fassara...</p>";
-try{
+async function translateHausa(text){
 let chunks=text.match(/[^.!?]+[.!?]+/g)||[text],out="";
 for(let c of chunks){
+try{
 let r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(c.trim())+"&langpair=en|ha");
 let j=await r.json();out+=(j.responseData.translatedText||c)+" "}
+catch(e){out+=c+" "}}
+return out.trim()}
+async function fassaraHausa(id,btn){
+let el=$(id);
+el.innerHTML="<p class='small'>Ina fassara...</p>";
+let out=await translateHausa(decodeURIComponent(btn.dataset.text));
 el.innerHTML='<div class="hausa"><b>Hausa:</b><br>'+out+'<br><span class="small">Fassarar naura ce</span></div>'}
-catch(e){el.innerHTML="<p class='small'>Fassara bai yi ba</p>"}}
 function cat(c,el){el.parentNode.querySelectorAll("span").forEach(s=>s.classList.remove("on"));el.classList.add("on");
 let colors=["c1","c2","c3","c4"];
 if(c=="sunni"){$("catnote").innerText="Danna littafi ka karanta kamar pepa.";
@@ -399,19 +405,21 @@ let q=$("chatq").value.trim();if(!q)return;
 $("chatq").value="";
 addBubble(q,"me");
 let wait=addBubble("🤖 Ina tunani...","ai");
-chatHistory.push("User: "+q);
-let system="Kai ne AI na TOP WORLD HADITH UNIVERSITY. Ka amsa da Hausa mai sauki, a takaice amma da amfani. "+
-"Idan tambayar addini ce, ka kawo dalili daga Qurani ko hadisi da sunan littafi, ka nuna sabanin malamai idan akwai, "+
-"kada ka ba da fatawa da kanka, ka ce a tambayi malami. Idan ba ka sani ba ka ce ba ka sani ba, kada ka kirkiro.";
-let prompt=system+"\n\n"+chatHistory.slice(-6).join("\n")+"\nAI:";
+let system="You are the AI of TOP WORLD HADITH UNIVERSITY. Answer ANY question: religion, history, science, maths, life, technology. "+
+"Answer in clear simple English, short but useful. The user writes in Hausa, understand it. "+
+"If religious, cite Quran or hadith with book name, mention disagreement, do not give fatwa yourself, say ask a scholar. "+
+"If you do not know, say so, never invent.";
+let prompt=system+"\n\nConversation:\n"+chatHistory.slice(-6).join("\n")+
+"\nUser: "+q+"\nAI:";
 try{
 let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai");
 if(!r.ok)throw 0;
-let ans=await r.text();
-wait.innerText=ans.trim();
-chatHistory.push("AI: "+ans.trim())}
+let ans=(await r.text()).trim();
+wait.innerText="🤖 Ina fassara zuwa Hausa...";
+wait.innerText=await translateHausa(ans);
+chatHistory.push("User: "+q,"AI: "+ans)}
 catch(e){
-wait.innerText="Yi hakuri, AI bai amsa ba yanzu. Ka duba internet ka sake danna Aika."}
+wait.innerText="Yi hakuri, AI bai amsa ba yanzu. Ka sake danna Aika."}
 window.scrollTo(0,document.body.scrollHeight)}
 function libQuick(q){navGo("librarypage",3);$("libq").value=q;searchLibrary()}
 async function searchLibrary(){
