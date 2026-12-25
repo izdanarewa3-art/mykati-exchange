@@ -30,7 +30,7 @@ function mode(k){kind=k;tCrypto.className="tab"+(k=="crypto"?" active":"");tStoc
 function selectCrypto(s){cur=s;pair.innerHTML=s.replace("USDT","/USDT")+' <span id="price"></span>';chart("BINANCE:"+s);}
 function selectStock(s,p){cur=s;curPrice=p;pair.innerHTML=s+" Stock";chart("NASDAQ:"+s);}
 async function load(){if(kind=="stock"){list.innerHTML=stocks.map(x=>`<div class="coin" onclick="selectStock('${x[0]}',${x[1]})"><span>${x[0]}</span><span>$${x[1]}</span></div>`).join("");return;}
-let r=await fetch("https://api.binance.com/api/v3/ticker/24hr?symbols="+JSON.stringify(cryptos));let d=await r.json();
+let r=await fetch("https://data-api.binance.vision/api/v3/ticker/24hr?symbols="+JSON.stringify(cryptos));let d=await r.json();
 list.innerHTML=d.map(x=>`<div class="coin" onclick="selectCrypto('${x.symbol}')"><span>${x.symbol.replace("USDT","/USDT")}</span><span>$${Number(x.lastPrice).toLocaleString()}<br><small class="${x.priceChangePercent>=0?'up':'down'}">${Number(x.priceChangePercent).toFixed(2)}%</small></span></div>`).join("");
 let c=d.find(x=>x.symbol==cur);if(c){curPrice=Number(c.lastPrice);let p=document.getElementById("price");if(p)p.innerText="$"+curPrice.toLocaleString();}}
 setInterval(load,2000);
