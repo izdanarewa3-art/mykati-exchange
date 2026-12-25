@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MYKATI Exchange</title>
-<style>body{margin:0;font-family:Arial;background:#0b0e11;color:#fff}header{padding:15px;background:#12161c;display:flex;justify-content:space-between}b{color:#f0b90b}.box{padding:12px}.coin{display:flex;justify-content:space-between;padding:13px;background:#1e2329;margin:7px 0;border-radius:10px}.up{color:#0ecb81}.down{color:#f6465d}button{padding:13px;border:0;border-radius:8px;font-weight:bold;width:48%}.buy{background:#0ecb81}.sell{background:#f6465d;color:#fff}input{width:100%;padding:13px;box-sizing:border-box;margin:8px 0;background:#1e2329;color:#fff;border:1px solid #333}.tab{background:#1e2329;color:#fff;width:48%}.active{background:#f0b90b;color:#000}#chart{height:430px}</style>
+<style>body{margin:0;font-family:Arial;background:#0b0e11;color:#fff}header{padding:15px;background:#12161c;display:flex;justify-content:space-between}b{color:#f0b90b}.box{padding:12px}.coin{display:flex;justify-content:space-between;padding:13px;background:#1e2329;margin:7px 0;border-radius:10px;cursor:pointer}.up{color:#0ecb81}.down{color:#f6465d}button{padding:13px;border:0;border-radius:8px;font-weight:bold;width:48%}button:disabled{opacity:.5}.buy{background:#0ecb81}.sell{background:#f6465d;color:#fff}input{width:100%;padding:13px;box-sizing:border-box;margin:8px 0;background:#1e2329;color:#fff;border:1px solid #333}.tab{background:#1e2329;color:#fff;width:48%}.active{background:#f0b90b;color:#000}#chart{height:430px}</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -16,28 +16,39 @@
 <h2 id="pair">BTC/USDT <span id="price"></span></h2>
 <div id="chart"></div>
 <input id="amt" type="number" placeholder="Amount USDT, misali 100">
-<button class="buy" onclick="trade(1)">BUY / LONG</button>
-<button class="sell" onclick="trade(-1)">SELL / SHORT</button>
-<h3>Kasuwar Live</h3><div id="list"></div>
+<button class="buy" id="buyBtn" onclick="trade(1)">BUY / LONG</button>
+<button class="sell" id="sellBtn" onclick="trade(-1)">SELL / SHORT</button>
+<h3>Kasuwar Live</h3><div id="list">Ana lodawa...</div>
 </div>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyClkbj4tX25WM1JRWk9E_zIITWvjIVUdgU",authDomain:"mykati-exchange.firebaseapp.com",projectId:"mykati-exchange",storageBucket:"mykati-exchange.firebasestorage.app",messagingSenderId:"289685067874",appId:"1:289685067874:web:2d1451d2906ecc588d993b"});
-const db=firebase.firestore();let user=null,balance=0,cur="BTCUSDT",curPrice=0,kind="crypto";
+const db=firebase.firestore();let user=null,balance=0,cur="BTCUSDT",curPrice=0,kind="crypto",trading=false;
 const cryptos=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","DOGEUSDT","ADAUSDT","LTCUSDT"];
 const stocks=[["AAPL",232],["TSLA",248],["NVDA",131],["MSFT",428],["AMZN",197],["META",585]];
-function chart(sym){document.getElementById("chart").innerHTML="";new TradingView.widget({container_id:"chart",symbol:sym,interval:"15",theme:"dark",style:"1",locale:"en",autosize:true,allow_symbol_change:true,studies:["RSI@tv-basicstudies","MACD@tv-basicstudies","MASimple@tv-basicstudies"]});}
+function chart(sym){document.getElementById("chart").innerHTML="";new TradingView.widget({container_id:"chart",symbol:sym,interval:"15",theme:"dark",style:"1",locale:"en",autosize:true,allow_symbol_change:false,studies:["RSI@tv-basicstudies","MACD@tv-basicstudies","MASimple@tv-basicstudies"]});}
 function mode(k){kind=k;tCrypto.className="tab"+(k=="crypto"?" active":"");tStock.className="tab"+(k=="stock"?" active":"");if(k=="crypto"){selectCrypto("BTCUSDT")}else{selectStock("AAPL",232)}load();}
-function selectCrypto(s){cur=s;pair.innerHTML=s.replace("USDT","/USDT")+' <span id="price"></span>';chart("BINANCE:"+s);}
+function selectCrypto(s){cur=s;pair.innerHTML=s.replace("USDT","/USDT")+' <span id="price"></span>';chart("BINANCE:"+s);load();}
 function selectStock(s,p){cur=s;curPrice=p;pair.innerHTML=s+" Stock";chart("NASDAQ:"+s);}
 async function load(){if(kind=="stock"){list.innerHTML=stocks.map(x=>`<div class="coin" onclick="selectStock('${x[0]}',${x[1]})"><span>${x[0]}</span><span>$${x[1]}</span></div>`).join("");return;}
-let r=await fetch("https://data-api.binance.vision/api/v3/ticker/24hr?symbols="+JSON.stringify(cryptos));let d=await r.json();
+try{
+let url="https://data-api.binance.vision/api/v3/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(cryptos));
+let r=await fetch(url);if(!r.ok)throw 0;let d=await r.json();
 list.innerHTML=d.map(x=>`<div class="coin" onclick="selectCrypto('${x.symbol}')"><span>${x.symbol.replace("USDT","/USDT")}</span><span>$${Number(x.lastPrice).toLocaleString()}<br><small class="${x.priceChangePercent>=0?'up':'down'}">${Number(x.priceChangePercent).toFixed(2)}%</small></span></div>`).join("");
-let c=d.find(x=>x.symbol==cur);if(c){curPrice=Number(c.lastPrice);let p=document.getElementById("price");if(p)p.innerText="$"+curPrice.toLocaleString();}}
-setInterval(load,2000);
+let c=d.find(x=>x.symbol==cur);if(c){curPrice=Number(c.lastPrice);let p=document.getElementById("price");if(p)p.innerText="$"+curPrice.toLocaleString();}
+}catch(e){
+list.innerHTML=cryptos.map(s=>`<div class="coin" onclick="selectCrypto('${s}')"><span>${s.replace("USDT","/USDT")}</span><span>Danna ka gani</span></div>`).join("");
+}}
+setInterval(load,10000);
 function login(){firebase.auth().signInWithEmailAndPassword(email.value,pass.value).catch(e=>alert(e.message))}
 async function reg(){let u=await firebase.auth().createUserWithEmailAndPassword(email.value,pass.value).catch(e=>alert(e.message));if(u)await db.collection("users").doc(u.user.uid).set({email:email.value,balance:10000,history:[]});}
-firebase.auth().onAuthStateChanged(u=>{user=u;if(!u)return;auth.style.display="none";db.collection("users").doc(u.uid).onSnapshot(s=>{balance=Number(s.data()?.balance||0);bal.innerText="$"+balance.toFixed(2)});});
-async function trade(side){if(!user)return alert("Yi login tukuna");let a=Number(amt.value);if(!a)return alert("Saka amount");if(side>0&&a>balance)return alert("Balance bai isa ba");
-await db.collection("users").doc(user.uid).update({balance:firebase.firestore.FieldValue.increment(side>0?-a:a),history:firebase.firestore.FieldValue.arrayUnion({pair:cur,side:side>0?"BUY":"SELL",amount:a,price:curPrice,time:Date.now()})});alert((side>0?"Ka saya ":"Ka sayar ")+cur+" $"+a);}
-selectCrypto("BTCUSDT");load();
+firebase.auth().onAuthStateChanged(async u=>{user=u;if(!u)return;auth.style.display="none";
+let ref=db.collection("users").doc(u.uid);let s=await ref.get();
+if(!s.exists)await ref.set({email:u.email,balance:10000,history:[]});
+ref.onSnapshot(s=>{balance=Number(s.data()?.balance||0);bal.innerText="$"+balance.toFixed(2)});});
+async function trade(side){if(trading)return;if(!user)return alert("Yi login tukuna");let a=Number(amt.value);if(!a||a<=0)return alert("Saka amount");if(a>balance)return alert("Balance bai isa ba");
+trading=true;buyBtn.disabled=sellBtn.disabled=true;
+try{await db.collection("users").doc(user.uid).update({balance:firebase.firestore.FieldValue.increment(-a),history:firebase.firestore.FieldValue.arrayUnion({pair:cur,side:side>0?"BUY":"SELL",amount:a,price:curPrice,time:Date.now()})});alert((side>0?"Ka saya ":"Ka sayar ")+cur+" $"+a);}
+catch(e){alert(e.message)}
+trading=false;buyBtn.disabled=sellBtn.disabled=false;}
+selectCrypto("BTCUSDT");
 </script></body></html>
