@@ -1,272 +1,266 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MYKATI EXCHANGE</title>
-<style>
-body{margin:0 0 95px;font-family:Arial;background:#111;color:#fff}
-.box{padding:14px}
-.top{display:flex;justify-content:space-between;align-items:center}
-.avatar{font-size:34px;color:#2f7bff}
-.toggle{background:#2a2a2a;border-radius:30px;padding:10px 18px;font-weight:bold}
-.toggle b{color:#f5a800}.toggle span{margin-left:18px;color:#ddd}
-.bell{font-size:28px}
-.logo{text-align:center;margin:18px 0 4px;font-size:34px;font-weight:900}
-.logo i{background:#f5a800;color:#000;border-radius:10px;padding:2px 10px;font-style:normal}
-.logo b{color:#f5a800}
-.sub{text-align:center;color:#aaa;margin-bottom:14px}
-.mail{color:#bbb;margin:10px 0}
-.tabs{display:flex;gap:22px;font-size:21px;font-weight:bold;border-bottom:1px solid #333;padding-bottom:10px;overflow:auto;white-space:nowrap}
-.tabs span{color:#999;cursor:pointer}.tabs .on{color:#fff;border-bottom:4px solid #f5a800;padding-bottom:6px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
-.card{background:#1e1e1e;border-radius:18px;padding:18px;margin:12px 0}
-.cards .card{margin:0;min-height:92px}
-.green{color:#14c38e}.red{color:#f6465d}.grey{color:#aaa}
-.big{font-size:46px;font-weight:900}
-.deposit{background:#f5a800;color:#000;border:0;border-radius:14px;padding:16px 24px;font-weight:bold;font-size:18px}
-.balrow{display:flex;justify-content:space-between;align-items:center}
-input,select{width:100%;padding:16px;box-sizing:border-box;margin:10px 0;background:#222;color:#fff;border:0;border-radius:14px;font-size:17px}
-input[type=range]{padding:0;accent-color:#2f7bff}
-button{padding:14px;border:0;border-radius:10px;font-weight:bold}
-.buy{background:#14c38e;width:48%}.sell{background:#f6465d;color:#fff;width:48%}
-.gold{background:#f5a800;color:#000;width:100%}
-.cancel{background:#2a2a2a;color:#f6465d;width:48%}
-.closeb{background:#f5a800;color:#000;width:48%}
-.mhead,.mrow{display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:8px;align-items:center;padding:13px 2px;border-bottom:1px solid #222}
-.mhead{color:#aaa}.mrow{cursor:pointer}.mrow small{color:#aaa}
-.chg{text-align:center;padding:12px 4px;border-radius:8px;font-weight:bold}
-.up{background:#14c38e;color:#000}.down{background:#f6465d;color:#fff}
-#chart{height:430px}
-.page{display:none}.page.on{display:block}
-nav{position:fixed;bottom:0;left:0;right:0;background:#151515;display:flex;align-items:flex-end;z-index:5;padding-bottom:8px}
-nav button{flex:1;background:none;color:#aaa;padding:12px 2px 2px}
-nav button.on{color:#fff}
-nav .mid{flex:0 0 76px;height:76px;border-radius:50%;background:#f5a800;color:#000;font-size:30px;margin-top:-30px}
-header{padding:13px 15px;background:#141414;display:none;justify-content:space-between;position:sticky;top:0;z-index:6;font-weight:900}
-header b{color:#f5a800}
-.pairhead{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:900}
-.pairhead span{cursor:pointer}
-.pricebig{font-size:52px;font-weight:900}
-.stats{text-align:right;color:#ccc;line-height:1.5}
-.pricerow{display:flex;justify-content:space-between;align-items:center}
-.futrow{background:#1b1b1b;border-radius:12px;padding:14px;margin:14px 0;font-size:18px}
-.futrow b{color:#f5a800}
-.tf{display:flex;gap:24px;font-size:20px;font-weight:bold;color:#999;overflow:auto;white-space:nowrap;padding-bottom:8px}
-.tf span{cursor:pointer}.tf .on{color:#fff;border-bottom:4px solid #f5a800;padding-bottom:5px}
-.boll{color:#f5a800;margin:12px 0}
-.tradebtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
-.tradebtns button{padding:18px 4px;font-size:19px;border-radius:14px}
-.tFut{background:#2a2a2a;color:#fff}.tBuy{background:#14c38e}.tSell{background:#f6465d;color:#fff}
-</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://s3.tradingview.com/tv.js"></script>
-</head><body>
-<header id="head"><div><b>MYKATI</b> EXCHANGE</div><div id="bal">Login</div></header>
-<div class="box">
-<div id="auth"><input id="email" placeholder="Email"><input id="pass" type="password" placeholder="Password">
-<button class="buy" onclick="login()">Login</button> <button class="sell" onclick="reg()">Register</button></div>
+<style>
+body{background:#0d0d0d;color:#fff;font-family:Arial;margin:0;padding:0 14px 95px}
+header{position:sticky;top:0;z-index:8;background:#111;border-bottom:1px solid #f7a600;padding:13px 4px;display:none;justify-content:space-between;font-weight:900}
+header b{color:#f7a600}
+h1{font-size:22px;margin:4px 0}
+.card{background:linear-gradient(145deg,#1e1a12,#1c1c1c);border:1px solid #3a2d10;border-radius:16px;padding:14px;margin:10px 0}
+button{background:#f7a600;color:#000;border:0;padding:11px 16px;border-radius:9px;font-weight:bold;margin:4px}
+.dark{background:#2a2a2a;color:#fff}.red{background:#f6465d;color:#fff}.green{background:#20b26c;color:#fff}
+input,select{background:#232323;color:#fff;border:1px solid #333;padding:13px;border-radius:9px;width:90%;margin:5px 0;font-size:15px}
+.coin{padding:13px 0;border-bottom:1px solid #262626}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.small{color:#9a9a9a;font-size:13px}.up{color:#20b26c}.down{color:#f6465d}
+.badge{color:#fff;padding:9px 8px;border-radius:7px;font-weight:bold;min-width:78px;text-align:center}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#151515;display:flex;justify-content:space-around;align-items:end;padding:8px 2px 12px;border-top:1px solid #f7a600;z-index:9}
+.nav span{cursor:pointer;font-size:12px;text-align:center;color:#aaa;min-width:50px}
+.center{background:#f7a600;color:#000!important;width:56px;height:56px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;font-size:22px!important;margin-top:-30px;box-shadow:0 0 18px #f7a600}
+.page{display:none}.active{display:block}canvas{width:100%;height:230px}
+.toggle{display:flex;background:#232323;border-radius:9px;overflow:hidden}
+.toggle button{flex:1;margin:0;border-radius:9px;background:transparent;color:#fff}
+.toggle .onbuy{background:#20b26c}.toggle .onsell{background:#f6465d}
+.tradeflex{display:flex;gap:10px}.left{width:57%}.right{width:43%;font-size:13px}
+.bookrow{display:flex;justify-content:space-between;padding:3px 0}.big{width:100%;padding:16px;font-size:17px}
+.tabs{display:flex;gap:18px;font-weight:bold;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.tabs span{cursor:pointer;color:#9a9a9a;padding-bottom:6px}.tabs .on{color:#fff;border-bottom:3px solid #f7a600}
+.pill{background:#2a2a2a;border:1px solid #f7a600;border-radius:20px;padding:7px 14px}.pill b{color:#f7a600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{padding:10px 0;border-bottom:1px solid #262626}
+.buybar{position:fixed;bottom:72px;left:0;right:0;background:#0d0d0d;display:flex;gap:10px;padding:10px 14px;z-index:7}
+.buybar button{flex:1;padding:16px;font-size:17px}
+.logo{text-align:center;margin:14px 0}
+.logo i{background:#f7a600;color:#000;font-style:normal;font-weight:900;border-radius:9px;padding:4px 10px;font-size:24px}
+.logo span{font-size:26px;font-weight:900;letter-spacing:1px}.logo b{color:#f7a600}
+input[type=range]{accent-color:#f7a600;padding:0}
+</style></head><body>
+<header id="head"><div><b>MYKATI</b> EXCHANGE</div><div id="hbal">Login</div></header>
 
-<div class="page on" id="pHome">
-<div class="top"><div class="avatar">👤</div><div class="toggle"><b>Exchange</b><span>Money</span></div><div class="bell">🔔</div></div>
-<div class="logo"><i>M</i> MYKATI <b>EXCHANGE</b></div>
-<div class="sub">Trade Spot • Futures • P2P</div>
-<div class="mail" id="mail">izdanarewa4@gmail.com</div>
+<div id="auth"><div class="logo"><i>M</i> <span>MYKATI <b>EXCHANGE</b></span>
+<div class="small">Trade Spot • Futures • P2P</div></div>
+<div class="card"><h3>Bude Account / Shiga</h3>
+<input id="email" type="email" placeholder="Gmail"><input id="pass" type="password" placeholder="Password (6+)">
+<button onclick="register()">Yi Rijista - $10,000 Demo</button><button class="dark" onclick="login()">Shiga</button>
+<p id="msg" class="small"></p></div></div>
+
+<div id="app" style="display:none">
+<div id="home" class="page active">
+<div class="row" style="margin-top:12px"><span style="font-size:24px">👤</span><span class="pill"><b>Exchange</b> &nbsp; Money</span><span>🔔</span></div>
+<div class="logo"><i>M</i> <span>MYKATI <b>EXCHANGE</b></span><div class="small">Trade Spot • Futures • P2P</div></div>
+<p class="small" id="user"></p>
 <div class="tabs"><span class="on">Trends</span><span>Market Brief</span></div>
-<div class="cards">
-<div class="card"><h3>Simple Earn</h3><p class="green">● <b>4.00%</b> APR</p></div>
-<div class="card"><h3><span class="green">●</span> NVDA <small class="grey" style="float:right">Stocks</small></h3>
-<p><b id="nvda">$141.83</b> <span class="green">+0.78%</span></p></div>
+<div class="grid">
+<div class="card">Simple Earn<br><br><b class="up">◉ 4.00%</b> <span class="small">APR</span></div>
+<div class="card"><span class="small" style="float:right">Stocks</span>🟢 <b>NVDA</b><br><br><b id="nvda">$141.83</b> <span class="up">+0.78%</span></div>
 </div>
-<p class="grey">Est. Total Value 👁</p>
-<div class="balrow"><div><span class="big" id="bigBal">10000.00</span> <b>USD ▾</b></div>
-<button class="deposit" onclick="demo(1000)">Deposit</button></div>
-<p class="grey">Today's PnL <span class="green" id="todayPnl">+$0.00</span></p>
-<div class="tabs" id="kindTabs">
-<span>⭐</span><span class="on" onclick="mode('crypto',this)">Spot</span>
-<span onclick="show('Futures')">Futures</span>
-<span onclick="mode('stock',this)">Stocks</span><span>CFD</span><span>Trenches</span>
-</div>
-<div class="tabs" style="font-size:18px;margin-top:12px">
-<span class="on">All</span><span onclick="show('Assets')">Assets</span><span>Spot</span>
-<span onclick="show('Futures')">Futures</span><span>Stocks</span><span>CFD</span>
-</div>
-<input id="search" placeholder="🔍 Nemi coin..." oninput="renderMarkets()">
-<div class="mhead"><span>Coin ⇅ / Vol ⇅</span><span>Price ⇅</span><span>Change % ⇅</span></div>
-<div id="list">Ana lodawa...</div>
+<p class="small">Est. Total Value 👁</p>
+<div class="row"><h1 style="font-size:34px"><span id="bal">...</span> <span style="font-size:15px">USD ▾</span></h1>
+<button onclick="deposit()">Deposit</button></div>
+<p class="small">Today's PnL <span id="pnlhome" class="up">+$0.00</span></p>
+<div class="tabs" id="kindTabs"><span>⭐</span><span class="on" onclick="mode('crypto',this)">Spot</span>
+<span onclick="showPage('futures')">Futures</span><span onclick="mode('stock',this)">Stocks</span><span>CFD</span><span>Trenches</span></div>
+<div class="tabs"><span class="on">All</span><span onclick="showPage('walletpage')">Assets</span><span>Spot</span>
+<span onclick="showPage('futures')">Futures</span><span>Stocks</span><span>CFD</span></div>
+<input id="search" placeholder="🔍 Nemi coin..." oninput="render()">
+<div class="row small"><span>Coin ⇅ / Vol ⇅</span><span>Price ⇅</span><span>Change % ⇅</span></div>
+<div id="list">Ina kawo coin 100...</div>
 </div>
 
-<div class="page" id="pFutures"><h1>Futures</h1><div class="card">
-<select id="fCoin" onchange="renderFutures()"></select>
-<h3>Farashi: <span id="fPrice">...</span></h3>
-<p class="grey">Leverage: <b style="color:#fff" id="levTxt">3x</b></p>
-<input type="range" id="lev" min="1" max="20" value="3" oninput="levTxt.innerText=this.value+'x'">
-<input id="fAmt" type="number" value="100" placeholder="Margin USDT">
-<button class="buy" onclick="openPos(1)">🟢 Open LONG</button>
-<button class="sell" onclick="openPos(-1)">🔴 Open SHORT</button></div>
-<h2>Open Positions</h2><div id="positions">Babu position</div></div>
-
-<div class="page" id="pTrade">
-<div class="pairhead"><span onclick="show('Home')">✕</span><span id="pairName">BTC/USDT ▾</span><span>☆ 🔔</span></div>
-<p class="grey" id="coinName">Bitcoin</p>
-<div class="tabs" style="font-size:19px">
-<span class="on">Chart</span><span>Overview</span><span>◆ Insight</span><span>Data</span><span>Square</span>
-</div>
-<div class="pricerow">
-<div><div class="pricebig green" id="priceBig">...</div>
-<div id="priceSub" class="green">≈$... </div></div>
-<div class="stats" id="stats">24h High ...<br>24h Low ...<br>24h Vol ...<br>Turnover ...</div>
-</div>
-<div class="futrow" onclick="show('Futures')"><b>Futures</b> <span id="futPair">BTCUSDT</span>
-<span class="green" id="futPrice"></span> <span style="float:right">›</span></div>
-<div class="tf" id="tf">
-<span onclick="setTf('1',this)">1m</span><span onclick="setTf('15',this)">15m</span>
-<span onclick="setTf('60',this)">1h</span><span onclick="setTf('240',this)">4h</span>
-<span onclick="setTf('D',this)">1d</span><span class="on" onclick="setTf('W',this)">1W ▾</span><span>⚙</span>
-</div>
-<div class="boll" id="boll">BOLL(20,2)</div>
-<div id="chart"></div>
-<input id="amt" type="number" placeholder="Amount USDT, misali 100">
-<div class="tradebtns">
-<button class="tFut" onclick="show('Futures')">Futures</button>
-<button class="tBuy" id="buyBtn" onclick="trade(1)">Buy</button>
-<button class="tSell" id="sellBtn" onclick="trade(-1)">Sell</button>
-</div>
+<div id="detail" class="page">
+<div class="row" style="margin-top:12px"><span onclick="showPage('home')" style="font-size:24px">‹</span>
+<b id="dtitle" style="font-size:20px">BTC/USDT</b><span class="pill">Spot</span><span>⭐ 🔔 ⟳</span></div>
+<p class="small" id="dname"></p>
+<div class="tabs"><span class="on">Chart</span><span onclick="document.getElementById('overview').scrollIntoView()">Overview</span><span>✦ Insight</span><span>Data</span><span>Square</span></div>
+<div class="row"><div><h1 id="dprice" style="font-size:36px">-</h1><p class="small">≈<span id="dprice2"></span> <span id="dchange"></span></p></div>
+<div class="small" style="text-align:right">24h High <b id="dhigh" style="color:#fff"></b><br>24h Low <b id="dlow" style="color:#fff"></b><br>
+24h Vol <b id="dvol" style="color:#fff"></b><br>Turnover <b id="dturn" style="color:#fff"></b></div></div>
+<p onclick="showPage('futures')"><span style="color:#f7a600">Futures</span> <b id="dfut"></b> <span class="up" id="dfutp"></span> <span style="float:right">›</span></p>
+<div class="tabs"><span onclick="setDays(1,this)">1m</span><span onclick="setDays(1,this)">15m</span><span onclick="setDays(1,this)">1h</span>
+<span onclick="setDays(7,this)">4h</span><span onclick="setDays(7,this)">1d</span><span class="on" onclick="setDays(30,this)">1W ▾</span><span>⚙</span></div>
+<p class="small"><span style="color:#f7a600">BOLL(20,2)</span> UB:<span id="ub"></span> <span class="up">MB:<span id="mb"></span></span> <span style="color:#f7a600">LB:<span id="lb"></span></span></p>
+<canvas id="cv" width="700" height="400"></canvas>
+<p class="small">VOL(5,10) &nbsp; <span style="color:#f7a600">MA5</span> &nbsp; <span style="color:#c86bfa">MA10</span></p>
+<p class="small">MACD(12,26,9) &nbsp; <span style="color:#f7a600">MACD</span> &nbsp; <span class="down">DIF</span> &nbsp; <span style="color:#c86bfa">DEA</span></p>
+<div class="tabs"><span>VOL</span><span>SRL</span><span>MA</span><span>EMA</span><span class="on">BOLL</span><span>SAR</span><span>SuperTrend</span></div>
+<div id="overview"><h3>Overview</h3>
+<div class="tabs"><span class="on">Token Information</span><span>Security Assessment</span><span>Tokenomics</span></div>
+<div class="card"><b id="ovname"></b></div><h3>Key Data</h3><div id="keydata"></div>
+<p class="small">Data is provided by third parties. Use for reference only.</p></div>
+<div style="height:70px"></div>
+<div class="buybar"><button class="dark" style="flex:.45" onclick="showPage('futures')">Futures</button>
+<button class="green" onclick="goTrade('buy')">Buy</button><button class="red" onclick="goTrade('sell')">Sell</button></div>
 </div>
 
-<div class="page" id="pP2P"><h1>P2P</h1><div class="card"><h3>USDT / NGN</h3>
-<p class="grey">Demo P2P, ba kudi na gaskiya ba</p>
-<button class="buy" onclick="alert('P2P demo ne tukuna')">Buy USDT</button>
-<button class="sell" onclick="alert('P2P demo ne tukuna')">Sell USDT</button></div></div>
-
-<div class="page" id="pAssets"><h1>Assets</h1><div class="card">
-<p class="grey">Est. Total Value</p><h1 id="assetBal">10000.00 USD</h1><p id="who">Ba ka yi login ba</p>
-<button class="gold" onclick="demo(-1000)">Withdraw $1,000 Demo</button><br><br>
-<button class="gold" onclick="firebase.auth().signOut();location.reload()">Logout</button></div>
-<h2>History</h2><div id="hist">Babu trade tukuna</div></div>
+<div id="trade" class="page">
+<div class="row" style="margin-top:12px"><span onclick="showPage('detail')" style="font-size:24px">‹</span>
+<div class="tabs" style="margin:0"><span class="on">Spot</span><span>ETF</span><span>Trenches</span><span>Convert</span></div><span>☰</span></div>
+<div class="row"><select id="tsym" style="width:58%;font-size:20px;font-weight:bold;background:#0d0d0d" onchange="pick(this.value);showPage('trade')"></select><span>📊 ⋯</span></div>
+<p id="tchange" class="up" style="margin:0"></p>
+<div class="tabs"><span>1s</span><span>10s</span><span>Line</span><span>1m</span><span>3m</span><span>5m</span><span>15m</span><span>30m</span><span class="on">1h</span><span>2h</span></div>
+<canvas id="cv2" width="700" height="300" style="height:170px"></canvas>
+<div class="tradeflex"><div class="left">
+<div class="toggle"><button id="buybtn" class="onbuy" onclick="setSide('buy')">Buy</button><button id="sellbtn" onclick="setSide('sell')">Sell</button></div>
+<select id="otype"><option>Limit</option><option>Market</option></select>
+<label class="small">Price (USDT)</label><div class="row"><input id="tpricein" type="number" style="width:62%"><button class="dark" onclick="tpricein.value=prices[tsym.value]">BBO</button></div>
+<label class="small">Amount <span id="amtsym"></span></label><input id="camt" type="number" placeholder="Amount" oninput="syncTotal()">
+<input id="pct" type="range" min="0" max="100" value="0" oninput="usePct()">
+<div class="row small"><span>○</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+<label class="small">Total USDT</label><input id="amount" type="number" value="100" oninput="syncCoin()">
+<p class="small">☐ TP/SL</p>
+<p class="small">Available ▾ <b id="avail" style="color:#fff;float:right">-</b></p>
+<p class="small">Max Buy <b id="maxbuy" style="color:#fff;float:right">-</b></p>
+<button id="bigbtn" class="green big" onclick="trade()">Buy BTC</button>
+</div>
+<div class="right"><p class="small" style="text-align:right">Margin ○</p>
+<div class="bookrow small"><span>Price<br>(USDT)</span><span>Amount</span></div>
+<div id="asks"></div><h3 id="midprice" style="margin:8px 0">-</h3><p class="small" id="midusd"></p><div id="bids"></div>
+<p class="small"><span class="up">B 44%</span> ━━ <span class="down">56% S</span></p></div></div>
+<div class="tabs"><span class="on">Orders</span><span onclick="showPage('walletpage')">Assets</span><span>Bots (0)</span></div>
+<div id="hist2" class="small"></div>
 </div>
 
-<nav>
-<button class="on" onclick="show('Home')">⌂<br>Home</button>
-<button onclick="show('Futures')">⑂<br>Futures</button>
-<button class="mid" onclick="show('Trade')">⇄</button>
-<button onclick="show('P2P')">👥<br>P2P</button>
-<button onclick="show('Assets')">▦<br>Assets</button>
-</nav>
+<div id="futures" class="page"><h1 style="margin-top:14px">Futures</h1><div class="card">
+<select id="fsym" onchange="show()"></select><p>Farashi: <b id="fprice">-</b></p>
+<label class="small">Leverage: <b id="levtxt">10x</b></label>
+<input id="lev" type="range" min="1" max="100" value="10" oninput="levtxt.innerText=this.value+'x'">
+<input id="famt" type="number" value="100" placeholder="Margin $">
+<button class="green" onclick="openPos('LONG')">🟢 Open LONG</button>
+<button class="red" onclick="openPos('SHORT')">🔴 Open SHORT</button></div>
+<h3>Open Positions</h3><div id="positions"></div></div>
+
+<div id="p2p" class="page"><h1 style="margin-top:14px">P2P USDT/NGN</h1>
+<div class="card"><b>Saka Tallarka</b><input id="adprice" type="number" value="1470"><input id="adamt" type="number" value="100">
+<select id="adbank"><option>OPay</option><option>Moniepoint</option><option>Palmpay</option><option>GTBank</option></select>
+<button onclick="createAd()">Saka Talla</button></div><div id="ads"></div></div>
+
+<div id="walletpage" class="page"><h1 style="margin-top:14px">Assets</h1><div class="card"><p class="small">Total Balance</p><h1 id="bal2"></h1>
+<div id="holdings"></div>
+<button onclick="deposit()">Deposit $1,000 Demo</button>
+<button class="dark" onclick="withdraw()">Withdraw $1,000 Demo</button>
+<button class="dark" onclick="auth.signOut()">Fita</button></div>
+<h3>History</h3><div id="hist" class="small"></div></div>
+
+<div id="admin" class="page"><h1 style="margin-top:14px">👑 Admin</h1><button onclick="loadAdmin()">Refresh Users</button><div id="users"></div></div>
+
+<div class="nav"><span onclick="showPage('home')">⌂<br>Home</span>
+<span onclick="showPage('futures')">▤<br>Futures</span>
+<span class="center" onclick="showPage('trade')">⇄</span>
+<span onclick="showPage('p2p')">👥<br>P2P</span>
+<span onclick="showPage('walletpage')">▦<br>Assets</span>
+<span id="adminbtn" style="display:none" onclick="showPage('admin')">👑<br>Admin</span></div>
+</div>
+
 <script>
 firebase.initializeApp({apiKey:"AIzaSyClkbj4tX25WM1JRWk9E_zIITWvjIVUdgU",authDomain:"mykati-exchange.firebaseapp.com",projectId:"mykati-exchange",storageBucket:"mykati-exchange.firebasestorage.app",messagingSenderId:"289685067874",appId:"1:289685067874:web:2d1451d2906ecc588d993b"});
-const db=firebase.firestore();let user=null,balance=10000,cur="BTCUSDT",curPrice=0,kind="crypto",busy=false,prices={},market=[],positions=[],tfInt="W",curSym="BINANCE:BTCUSDT";
-const watchCoins=["BTCUSDT","ETHUSDT","SUIUSDT","CGPTUSDT","SAHARAUSDT","CETUSUSDT","XRPUSDT","SOLUSDT"];
-let stocks=[["NVDA","NVIDIA",141.83],["AAPL","Apple",232],["TSLA","Tesla",248],["MSFT","Microsoft",428],["AMZN","Amazon",197],["META","Meta",585]];
-fCoin.innerHTML=watchCoins.concat(["BNBUSDT","DOGEUSDT","ADAUSDT","LTCUSDT"]).map(s=>`<option value="${s}">${s.replace("USDT","")}</option>`).join("");
-fCoin.value="XRPUSDT";
-function show(n){document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));document.getElementById("p"+n).classList.add("on");
-head.style.display=n=="Home"?"none":"flex";
-document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.innerText.includes(n)));window.scrollTo(0,0);}
-function fmt(p){return "$"+Number(p).toLocaleString(undefined,{maximumFractionDigits:6});}
-function num(p){return Number(p).toLocaleString(undefined,{maximumFractionDigits:6});}
-function vol(v){v=Number(v);return v>=1e9?(v/1e9).toFixed(2)+"B":v>=1e6?(v/1e6).toFixed(2)+"M":v.toFixed(0);}
-function chart(sym){curSym=sym;document.getElementById("chart").innerHTML="";
-new TradingView.widget({container_id:"chart",symbol:sym,interval:tfInt,theme:"dark",style:"1",locale:"en",autosize:true,allow_symbol_change:false,hide_side_toolbar:true,hide_top_toolbar:true,studies:["BB@tv-basicstudies","RSI@tv-basicstudies","MACD@tv-basicstudies","MASimple@tv-basicstudies"]});}
-function setTf(v,el){tfInt=v;document.querySelectorAll("#tf span").forEach(s=>s.classList.remove("on"));el.classList.add("on");chart(curSym);}
-function mode(k,el){kind=k;document.querySelectorAll("#kindTabs span").forEach(s=>s.classList.remove("on"));if(el)el.classList.add("on");renderMarkets();load();}
-function updateTradeHead(){
-let x=market.find(m=>m.symbol==cur);
-pairName.innerText=cur.replace("USDT","/USDT")+" ▾";
-coinName.innerText=cur.replace("USDT","");
-futPair.innerText=cur;
-if(x){curPrice=x.price;
-priceBig.innerText=num(x.price);priceBig.className="pricebig "+(x.pc>=0?"green":"red");
-priceSub.innerText="≈"+fmt(x.price)+" "+(x.pc>=0?"+":"")+x.pc.toFixed(2)+"%";
-priceSub.className=x.pc>=0?"green":"red";
-stats.innerHTML="24h High <b>"+num(x.high||x.price)+"</b><br>24h Low <b>"+num(x.low||x.price)+"</b><br>24h Vol <b>"+vol(x.volume)+"</b><br>Turnover <b>$"+vol(x.volume)+"</b>";
-futPrice.innerText=num(x.price)+" "+(x.pc>=0?"+":"")+x.pc.toFixed(2)+"%";
-futPrice.className=x.pc>=0?"green":"red";
-boll.innerText="BOLL(20,2) UB:"+num(x.high||x.price)+" MB:"+num(x.price)+" LB:"+num(x.low||x.price);
-}}
-function selectCrypto(s){cur=s;updateTradeHead();chart("BINANCE:"+s);load();}
-function selectStock(s){cur=s;let st=stocks.find(x=>x[0]==s);curPrice=st[2];
-pairName.innerText=s+" ▾";coinName.innerText=st[1];futPair.innerText=s;
-priceBig.innerText=num(curPrice);priceSub.innerText="≈"+fmt(curPrice);
-stats.innerHTML="24h High <b>"+num(curPrice*1.02)+"</b><br>24h Low <b>"+num(curPrice*0.98)+"</b><br>24h Vol <b>Stock</b><br>Turnover <b>Stock</b>";
-futPrice.innerText=num(curPrice);boll.innerText="BOLL(20,2)";
-chart("NASDAQ:"+s);}
-function row(sym,name,price,pc,volume,click){
-return `<div class="mrow" onclick="${click}"><div><b>${sym}</b> <span class="grey">/ USDT</span><br><small>${name} · ${volume}</small></div>
-<div><b>${num(price)}</b><br><small>${fmt(price)}</small></div>
-<div class="chg ${pc>=0?'up':'down'}">${pc>=0?'+':''}${pc.toFixed(2)}%</div></div>`;}
-function renderMarkets(){
-if(kind=="stock"){list.innerHTML=stocks.map(x=>row(x[0],x[1],x[2],(Math.random()-0.5)*2,"Stock",`selectStock('${x[0]}');show('Trade')`)).join("");return;}
-let q=(search.value||"").toUpperCase();
-let base=q?market:watchCoins.map(s=>market.find(x=>x.symbol==s)).filter(Boolean).concat(market.filter(x=>!watchCoins.includes(x.symbol)));
-let d=base.filter(x=>x.symbol.includes(q)).slice(0,60);
-list.innerHTML=d.length?d.map(x=>row(x.symbol.replace("USDT",""),x.symbol.replace("USDT",""),x.price,x.pc,vol(x.volume),`selectCrypto('${x.symbol}');show('Trade')`)).join(""):"Ana lodawa...";
-}
-function pnl(p){let now=prices[p.pair]||p.entry;return p.side*p.margin*p.lev*(now-p.entry)/p.entry;}
-function renderFutures(){
-fPrice.innerText=prices[fCoin.value]?fmt(prices[fCoin.value]):"...";
-let total=positions.reduce((a,p)=>a+pnl(p),0);
-todayPnl.innerText=(total>=0?"+$":"-$")+Math.abs(total).toFixed(2);
-todayPnl.className=total>=0?"green":"red";
-document.getElementById("positions").innerHTML=positions.length?positions.map(p=>{let v=pnl(p),now=prices[p.pair]||p.entry;
-return `<div class="card"><h3>${p.pair.replace("USDT","")} <span class="${p.side>0?'green':'red'}">${p.side>0?'LONG':'SHORT'} ${p.lev}x</span>
-<span class="${v>=0?'green':'red'}" style="float:right">$${v.toFixed(2)}</span></h3>
-<p class="grey">Margin $${p.margin} · Entry ${fmt(p.entry)} · Yanzu ${fmt(now)}</p>
-<button class="cancel" onclick="cancelPos(${p.id})">✕ Cancel Order</button>
-<button class="closeb" onclick="closePos(${p.id})">Close Position</button></div>`}).join(""):"Babu position";
-}
-async function getJSON(url){let ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
-let r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw 0;return r.json();}
-async function load(){
-stocks=stocks.map(x=>[x[0],x[1],Math.max(1,x[2]*(1+(Math.random()-0.5)*0.002))]);
-nvda.innerText=fmt(stocks[0][2]);
-if(kind=="stock"){renderMarkets();return;}
-try{
-let d=await getJSON("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&price_change_percentage=24h");
-market=d.filter(x=>x.current_price).map(x=>({symbol:x.symbol.toUpperCase()+"USDT",price:x.current_price,pc:x.price_change_percentage_24h||0,volume:x.total_volume||0,high:x.high_24h,low:x.low_24h}));
-}catch(e){
-try{
-let j=await getJSON("https://www.okx.com/api/v5/market/tickers?instType=SPOT");
-market=j.data.filter(x=>x.instId.endsWith("-USDT")).map(x=>({symbol:x.instId.replace("-",""),price:Number(x.last),
-pc:(Number(x.last)-Number(x.open24h))/Number(x.open24h)*100,volume:Number(x.volCcy24h),high:Number(x.high24h),low:Number(x.low24h)})).sort((a,b)=>b.volume-a.volume);
-}catch(e2){if(!market.length)list.innerHTML="Farashi bai loda ba, jira kadan";return;}
-}
-market.forEach(x=>prices[x.symbol]=x.price);
-renderMarkets();renderFutures();updateTradeHead();
-}
-setInterval(load,15000);
-function login(){firebase.auth().signInWithEmailAndPassword(email.value,pass.value).catch(e=>alert(e.message))}
-async function reg(){let u=await firebase.auth().createUserWithEmailAndPassword(email.value,pass.value).catch(e=>alert(e.message));if(u)await db.collection("users").doc(u.user.uid).set({email:email.value,balance:10000,history:[],positions:[]});}
-async function demo(a){if(!user)return alert("Yi login tukuna");if(a<0&&balance<1000)return alert("Balance bai isa ba");
-await db.collection("users").doc(user.uid).update({balance:firebase.firestore.FieldValue.increment(a)});alert(a>0?"An saka $1,000 demo":"An cire $1,000 demo");}
-firebase.auth().onAuthStateChanged(async u=>{user=u;if(!u)return;auth.style.display="none";who.innerText=u.email;mail.innerText=u.email;
-let ref=db.collection("users").doc(u.uid);let s=await ref.get();
-if(!s.exists)await ref.set({email:u.email,balance:10000,history:[],positions:[]});
-ref.onSnapshot(s=>{let d=s.data()||{};balance=Number(d.balance||0);positions=d.positions||[];
-bal.innerText=fmt(balance);bigBal.innerText=balance.toFixed(2);assetBal.innerText=balance.toFixed(2)+" USD";renderFutures();
-let h=(d.history||[]).slice().reverse();
-hist.innerHTML=h.length?h.map(x=>`<div class="card"><b>${x.side} ${x.pair}</b> · $${x.amount}<br><small class="grey">${new Date(x.time).toLocaleString()}</small></div>`).join(""):"Babu trade tukuna";});});
-async function trade(side){if(busy)return;if(!user)return alert("Yi login tukuna");let a=Number(amt.value);if(!a||a<=0)return alert("Saka amount");if(a>balance)return alert("Balance bai isa ba");
-busy=true;buyBtn.disabled=sellBtn.disabled=true;
-try{await db.collection("users").doc(user.uid).update({balance:firebase.firestore.FieldValue.increment(-a),history:firebase.firestore.FieldValue.arrayUnion({pair:cur,side:side>0?"BUY":"SELL",amount:a,price:curPrice,time:Date.now()})});alert((side>0?"Ka saya ":"Ka sayar ")+cur+" $"+a);}
-catch(e){alert(e.message)}busy=false;buyBtn.disabled=sellBtn.disabled=false;}
-async function openPos(side){if(busy)return;if(!user)return alert("Yi login tukuna");
-let s=fCoin.value,a=Number(fAmt.value),entry=prices[s];
-if(!entry)return alert("Farashi bai loda ba tukuna");if(!a||a<=0)return alert("Saka margin");if(a>balance)return alert("Balance bai isa ba");
-busy=true;
-try{await db.collection("users").doc(user.uid).update({balance:firebase.firestore.FieldValue.increment(-a),
-positions:firebase.firestore.FieldValue.arrayUnion({id:Date.now(),pair:s,side:side,margin:a,lev:Number(lev.value),entry:entry,time:Date.now()})});
-alert("An bude "+(side>0?"LONG ":"SHORT ")+s);}catch(e){alert(e.message)}busy=false;}
-async function cancelPos(id){if(busy)return;let p=positions.find(x=>x.id==id);if(!p)return;
-if(!confirm("Kana so ka cancile "+(p.side>0?"LONG ":"SHORT ")+p.pair+"? Margin $"+p.margin+" zai dawo."))return;busy=true;
-try{await db.collection("users").doc(user.uid).update({balance:firebase.firestore.FieldValue.increment(p.margin),
-positions:positions.filter(x=>x.id!=id),
-history:firebase.firestore.FieldValue.arrayUnion({pair:p.pair,side:"CANCEL",amount:p.margin,price:p.entry,time:Date.now()})});
-alert("An cancile order, an dawo da $"+p.margin);}catch(e){alert(e.message)}busy=false;}
-async function closePos(id){if(busy)return;let p=positions.find(x=>x.id==id);if(!p)return;busy=true;
-let back=Math.max(0,p.margin+pnl(p));
-try{await db.collection("users").doc(user.uid).update({balance:firebase.firestore.FieldValue.increment(back),
-positions:positions.filter(x=>x.id!=id),
-history:firebase.firestore.FieldValue.arrayUnion({pair:p.pair,side:"CLOSE",amount:Number(back.toFixed(2)),price:prices[p.pair]||p.entry,time:Date.now()})});
-alert("An rufe position, an dawo da $"+back.toFixed(2));}catch(e){alert(e.message)}busy=false;}
-selectCrypto("BTCUSDT");load();
+const auth=firebase.auth(),db=firebase.firestore(),ADMIN="izdanarewa3@gmail.com";
+let me=null,data=null,coins=[],prices={},bySym={},side="buy",cur="BTC",days=30,kind="crypto";
+let stocks=[["NVDA","NVIDIA",141.83,0.78],["AAPL","Apple",232,0.4],["TSLA","Tesla",248,-1.2],["MSFT","Microsoft",428,0.6],["AMZN","Amazon",197,0.9],["META","Meta",585,1.1]];
+const fmt=n=>n==null?"-":Number(n).toLocaleString(undefined,{maximumFractionDigits:8});
+const short=n=>n>=1e9?(n/1e9).toFixed(2)+"B":n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(2)+"K":fmt(n);
+async function register(){try{let r=await auth.createUserWithEmailAndPassword(email.value.trim(),pass.value);
+await db.collection("users").doc(r.user.uid).set({email:email.value.trim(),balance:10000,wallet:{},positions:[],history:["Account ya bude - $10,000 demo"]})}catch(e){msg.innerText=e.message}}
+async function login(){try{await auth.signInWithEmailAndPassword(email.value.trim(),pass.value)}catch(e){msg.innerText=e.message}}
+auth.onAuthStateChanged(u=>{me=u;if(u){document.getElementById("auth").style.display="none";app.style.display="block";head.style.display="flex";user.innerText=u.email;
+adminbtn.style.display=u.email==ADMIN?"block":"none";load();loadAds();
+db.collection("users").doc(u.uid).onSnapshot(d=>{data=d.data();if(data){data.positions=data.positions||[];data.wallet=data.wallet||{};data.history=data.history||[]}show()})}
+else{document.getElementById("auth").style.display="block";app.style.display="none";head.style.display="none"}});
+async function save(){await db.collection("users").doc(me.uid).set(data)}
+function showPage(id){document.querySelectorAll("#app .page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");window.scrollTo(0,0);show();
+if(id=="detail")chart(cv);if(id=="trade")chart(cv2);if(id=="admin")loadAdmin()}
+function pick(s){cur=s;tsym.value=s;fsym.value=s;show()}
+function goTrade(s){setSide(s);showPage('trade')}
+function setDays(d,el){days=d;el.parentNode.querySelectorAll("span").forEach(x=>x.classList.remove("on"));el.classList.add("on");chart(cv)}
+function mode(k,el){kind=k;document.querySelectorAll("#kindTabs span").forEach(s=>s.classList.remove("on"));el.classList.add("on");render()}
+function deposit(){data.balance+=1000;data.history.unshift("Deposit $1000 demo");save()}
+function withdraw(){if(data.balance<1000)return alert("Balance bai isa ba");data.balance-=1000;data.history.unshift("Withdraw $1000 demo");save()}
+function setSide(s){side=s;buybtn.className=s=="buy"?"onbuy":"";sellbtn.className=s=="sell"?"onsell":"";show()}
+function pnl(p){let c=prices[p.sym]||p.entry,ch=(c-p.entry)/p.entry;return (p.side=="LONG"?ch:-ch)*p.margin*p.lev}
+function syncTotal(){amount.value=((+camt.value||0)*(prices[cur]||0)).toFixed(2)}
+function syncCoin(){camt.value=((+amount.value||0)/(prices[cur]||1)).toFixed(6)}
+function usePct(){let max=side=="buy"?data.balance:(data.wallet[cur]||0)*(prices[cur]||0);amount.value=(max*pct.value/100).toFixed(2);syncCoin()}
+function show(){if(!data||!coins.length)return;bal.innerText=data.balance.toFixed(2);bal2.innerText="$"+data.balance.toFixed(2);hbal.innerText="$"+data.balance.toFixed(2);
+let w=Object.entries(data.wallet||{}).filter(x=>x[1]>0.0000001);
+holdings.innerHTML=w.length?w.map(x=>`<div class="coin row"><b>${x[0]}</b><span>${x[1].toFixed(4)}<br><span class="small">$${(x[1]*(prices[x[0]]||0)).toFixed(2)}</span></span></div>`).join(""):"babu coin tukuna";
+hist.innerHTML=(data.history||[]).join("<br>");hist2.innerHTML=hist.innerHTML;
+let c=bySym[cur]||coins[0],p=c.current_price,ch=c.price_change_percentage_24h||0;
+dtitle.innerText=cur+"/USDT";dname.innerText=c.name;ovname.innerText=cur+" ("+c.name+")";
+dprice.innerText=fmt(p);dprice.className=ch>=0?"up":"down";dprice.style.fontSize="36px";
+dprice2.innerText="$"+fmt(p);dchange.innerText=(ch>=0?"+":"")+ch.toFixed(2)+"%";dchange.className=ch>=0?"up":"down";
+dhigh.innerText=fmt(c.high_24h);dlow.innerText=fmt(c.low_24h);dvol.innerText=short(c.total_volume);dturn.innerText="$"+short(c.total_volume);
+dfut.innerText=cur+"USDT";dfutp.innerText=fmt(p)+" "+(ch>=0?"+":"")+ch.toFixed(2)+"%";
+ub.innerText=fmt(c.high_24h);mb.innerText=fmt(p);lb.innerText=fmt(c.low_24h);
+keydata.innerHTML=[["Ranking","No."+(c.market_cap_rank||"-")],["Market Cap","$"+short(c.market_cap)],
+["Circulating Supply",short(c.circulating_supply)+" "+cur],["All-Time High","$"+fmt(c.ath)],
+["All-Time Low","$"+fmt(c.atl)],["24h Volume","$"+short(c.total_volume)]]
+.map(x=>`<div class="stat row"><span class="small">${x[0]}</span><b>${x[1]}</b></div>`).join("");
+tpricein.value=p;midprice.innerText=fmt(p);midusd.innerText="≈ $"+fmt(p);amtsym.innerText=cur;
+tchange.innerText=(ch>=0?"+":"")+ch.toFixed(2)+"%";tchange.className=ch>=0?"up":"down";
+avail.innerText=side=="buy"?data.balance.toFixed(2)+" USDT":((data.wallet[cur]||0).toFixed(6)+" "+cur);
+maxbuy.innerText=(data.balance/p).toFixed(6)+" "+cur;
+bigbtn.innerText=(side=="buy"?"Buy ":"Sell ")+cur;bigbtn.className=(side=="buy"?"green":"red")+" big";
+fprice.innerText="$"+fmt(prices[fsym.value]||0);bookGen();
+let tp=(data.positions||[]).reduce((a,x)=>a+pnl(x),0);pnlhome.innerText=(tp>=0?"+$":"-$")+Math.abs(tp).toFixed(2);
+positions.innerHTML=(data.positions||[]).length?data.positions.map((x,i)=>{let v=pnl(x);
+return `<div class="card"><div class="row"><b>${x.sym} <span class="${x.side=='LONG'?'up':'down'}">${x.side} ${x.lev}x</span></b><b class="${v>=0?'up':'down'}">${v>=0?'+':''}$${v.toFixed(2)}</b></div>
+<p class="small">Margin $${x.margin} • Entry $${x.entry} • Yanzu $${prices[x.sym]||x.entry}</p>
+<button class="dark" style="color:#f6465d" onclick="cancelPos(${i})">✕ Cancel Order</button>
+<button onclick="closePos(${i})">Close Position</button></div>`}).join(""):"<p class='small'>Babu position</p>"}
+function trade(){let p=otype.value=="Limit"&&+tpricein.value?+tpricein.value:prices[cur],a=+amount.value;if(!p||!a)return alert("Saka adadi");
+if(side=="buy"){if(data.balance<a)return alert("Balance bai isa ba");data.balance-=a;data.wallet[cur]=(data.wallet[cur]||0)+a/p;data.history.unshift("BUY "+cur+" $"+a+" @ $"+p)}
+else{if((data.wallet[cur]||0)*p<a)return alert("Coin bai isa ba");data.wallet[cur]-=a/p;data.balance+=a;data.history.unshift("SELL "+cur+" $"+a+" @ $"+p)}
+save();alert(side.toUpperCase()+" "+cur+" $"+a+" ya yi!")}
+function openPos(sd){let s=fsym.value,p=prices[s],m=+famt.value,l=+lev.value;if(!p||!m||data.balance<m)return alert("Balance bai isa ba");
+data.balance-=m;data.positions.unshift({sym:s,side:sd,lev:l,margin:m,entry:p});data.history.unshift("FUTURES "+sd+" "+s+" "+l+"x $"+m+" @ $"+p);save();alert(sd+" "+s+" ya bude!")}
+function cancelPos(i){let x=data.positions[i];
+if(!confirm("Kana so ka cancile "+x.side+" "+x.sym+"? Margin $"+x.margin+" zai dawo."))return;
+data.balance+=x.margin;data.positions.splice(i,1);data.history.unshift("CANCEL "+x.side+" "+x.sym+" $"+x.margin);save();alert("An cancile order, an dawo da $"+x.margin)}
+function closePos(i){let x=data.positions[i],v=Math.max(pnl(x),-x.margin);data.balance+=x.margin+v;data.positions.splice(i,1);
+data.history.unshift("CLOSE "+x.side+" "+x.sym+" PnL $"+v.toFixed(2));save();alert((v>=0?"RIBA ":"FADUWA ")+"$"+v.toFixed(2))}
+async function createAd(){await db.collection("ads").add({email:me.email,price:+adprice.value,amount:+adamt.value,bank:adbank.value,time:Date.now()});alert("Tallarka ya fita!")}
+function loadAds(){db.collection("ads").orderBy("time","desc").onSnapshot(s=>{ads.innerHTML=s.docs.map(d=>{let a=d.data();
+return `<div class="card"><div class="row"><b>${a.email}</b><b>₦${a.price}/USDT</b></div><p class="small">${a.amount} USDT • ${a.bank}</p><button class="green" onclick="buyAd(${a.price})">Buy USDT</button></div>`}).join("")||"Babu talla tukuna"})}
+function buyAd(price){let n=prompt("Naira nawa?","10000");if(!n)return;let u=n/price;data.wallet["USDT"]=(data.wallet["USDT"]||0)+u;
+data.history.unshift("P2P "+u.toFixed(2)+" USDT da ₦"+n);save();alert("Ka samu "+u.toFixed(2)+" USDT")}
+async function loadAdmin(){if(me.email!=ADMIN)return;let s=await db.collection("users").get();
+users.innerHTML="<p class='small'>Users: "+s.size+"</p>"+s.docs.map(d=>{let u=d.data();
+return `<div class="card"><b>${u.email}</b><p class="small">Balance $${(u.balance||0).toFixed(2)} • Positions ${(u.positions||[]).length}</p></div>`}).join("")}
+function render(){let q=(search.value||"").toUpperCase();
+if(kind=="stock"){list.innerHTML=stocks.filter(x=>x[0].includes(q)).map(x=>
+`<div class="coin row"><span><b>${x[0]}</b> <span class="small">/ USD</span><br><span class="small">${x[1]} · Stock</span></span>
+<span style="text-align:right"><b>${fmt(x[2])}</b><br><span class="small">$${fmt(x[2])}</span></span>
+<span class="badge" style="background:${x[3]>=0?'#20b26c':'#f6465d'}">${x[3]>=0?'+':''}${x[3].toFixed(2)}%</span></div>`).join("");return}
+list.innerHTML=coins.filter(c=>c.symbol.toUpperCase().includes(q)||c.name.toUpperCase().includes(q)).map(c=>{
+let ch=c.price_change_percentage_24h||0,s=c.symbol.toUpperCase();
+return `<div class="coin row" onclick="pick('${s}');showPage('detail')">
+<span><b>${s}</b> <span class="small">/ USDT</span><br><span class="small">${c.name} · ${short(c.total_volume)}</span></span>
+<span style="text-align:right"><b>${fmt(c.current_price)}</b><br><span class="small">$${fmt(c.current_price)}</span></span>
+<span class="badge" style="background:${ch>=0?'#20b26c':'#f6465d'}">${ch>=0?'+':''}${ch.toFixed(2)}%</span></div>`}).join("")}
+function bookGen(){let p=prices[cur]||1,a="",b="";
+for(let i=5;i>0;i--)a+=`<div class="bookrow"><span class="down">${fmt(p*(1+i/2000))}</span><span>${(Math.random()*90000).toFixed(0)}</span></div>`;
+for(let i=1;i<6;i++)b+=`<div class="bookrow"><span class="up">${fmt(p*(1-i/2000))}</span><span>${(Math.random()*90000).toFixed(0)}</span></div>`;
+asks.innerHTML=a;bids.innerHTML=b}
+async function chart(el){let c=bySym[cur];if(!c)return;try{
+let r=await fetch("https://api.coingecko.com/api/v3/coins/"+c.id+"/ohlc?vs_currency=usd&days="+days);let d=await r.json();
+let x=el.getContext("2d"),H=el.height;x.clearRect(0,0,700,H);
+let hi=Math.max(...d.map(v=>v[2])),lo=Math.min(...d.map(v=>v[3])),w=700/d.length;
+x.fillStyle="rgba(247,166,0,0.16)";x.font="bold 44px Arial";x.textAlign="center";
+x.fillText("MYKATI EXCHANGE",350,H/2);x.textAlign="left";
+x.strokeStyle="#262626";for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,i*H/5);x.lineTo(700,i*H/5);x.stroke()}
+x.strokeStyle="#f7a600";x.beginPath();
+d.forEach((v,i)=>{let y=H-20-(v[4]-lo)/(hi-lo||1)*(H-40);i?x.lineTo(i*w+w/2,y):x.moveTo(i*w+w/2,y)});x.stroke();
+d.forEach((v,i)=>{let y=t=>H-20-(t-lo)/(hi-lo||1)*(H-40),up=v[4]>=v[1];
+x.strokeStyle=x.fillStyle=up?"#20b26c":"#f6465d";
+x.beginPath();x.moveTo(i*w+w/2,y(v[2]));x.lineTo(i*w+w/2,y(v[3]));x.stroke();
+x.fillRect(i*w+1,y(Math.max(v[1],v[4])),Math.max(1,w-2),Math.max(2,Math.abs(y(v[1])-y(v[4]))))})}catch(e){}}
+async function load(){try{let r=await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1");coins=await r.json();
+prices={};bySym={};tsym.innerHTML="";fsym.innerHTML="";
+coins.forEach(c=>{let s=c.symbol.toUpperCase();prices[s]=c.current_price;bySym[s]=c;
+tsym.innerHTML+=`<option value="${s}">${s}/USDT ▾</option>`;fsym.innerHTML+=`<option>${s}</option>`});
+prices["USDT"]=1;tsym.value=cur;fsym.value=cur;
+stocks=stocks.map(x=>[x[0],x[1],Math.max(1,x[2]*(1+(Math.random()-0.5)*0.002)),x[3]]);
+nvda.innerText="$"+stocks[0][2].toFixed(2);
+render();show()}catch(e){list.innerText="Internet ya ki, jira kadan"}}
+setInterval(()=>{if(me)load()},30000);
 </script></body></html>
