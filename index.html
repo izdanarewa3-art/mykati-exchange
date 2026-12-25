@@ -265,31 +265,38 @@ function setupCoins(){bySym={};tsym.innerHTML="";fsym.innerHTML="";
 coins.forEach(c=>{let s=c.symbol.toUpperCase();c.symbol=s;if(!prices[s])prices[s]=c.current_price;bySym[s]=c;
 tsym.innerHTML+=`<option value="${s}">${s}/USDT ▾</option>`;fsym.innerHTML+=`<option>${s}</option>`});
 prices["USDT"]=1;if(!bySym[cur])cur="BTC";tsym.value=cur;fsym.value=cur;render();show()}
-async function loadOKX(){let r=await fetch("https://www.okx.com/api/v5/market/tickers?instType=SPOT");let j=await r.json();
+async function getJSON(url){let ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
+let r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw 0;return r.json()}
+async function loadGateCoins(){let j=await getJSON("https://api.gateio.ws/api/v4/spot/tickers");
 let names={BTC:"bitcoin",ETH:"ethereum",SOL:"solana",XRP:"ripple",DOGE:"dogecoin",ADA:"cardano",SUI:"sui",LTC:"litecoin",LINK:"chainlink",AVAX:"avalanche-2"};
-coins=j.data.filter(x=>x.instId.endsWith("-USDT")).map(x=>{let s=x.instId.replace("-USDT",""),p=Number(x.last);
-return{id:names[s]||"",symbol:s,name:s,current_price:p,high_24h:Number(x.high24h),low_24h:Number(x.low24h),
-total_volume:Number(x.volCcy24h),market_cap:0,market_cap_rank:0,circulating_supply:0,ath:p,atl:p,
-price_change_percentage_24h:(p-Number(x.open24h))/Number(x.open24h)*100}})
+coins=j.filter(x=>x.currency_pair.endsWith("_USDT")).map(x=>{let s=x.currency_pair.replace("_USDT",""),p=Number(x.last);
+return{id:names[s]||"",symbol:s,name:s,current_price:p,high_24h:Number(x.high_24h),low_24h:Number(x.low_24h),
+total_volume:Number(x.quote_volume),market_cap:0,market_cap_rank:0,circulating_supply:0,ath:p,atl:p,
+price_change_percentage_24h:Number(x.change_percentage)}})
 .sort((a,b)=>b.total_volume-a.total_volume).slice(0,100);
 coins.forEach(c=>prices[c.symbol]=c.current_price);setupCoins()}
 async function load(){try{
-let ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
-let r=await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1",{signal:ctl.signal});
-if(!r.ok)throw 0;coins=await r.json();if(!Array.isArray(coins)||!coins.length)throw 0;setupCoins();tick();
-}catch(e){try{await loadOKX()}catch(e2){list.innerText="Farashi bai loda ba, duba internet"}}}
-async function tick(){try{
-let r=await fetch("https://www.okx.com/api/v5/market/tickers?instType=SPOT");let j=await r.json();
-if(!coins.length){await loadOKX();return}
-prev={...prices};
-j.data.forEach(x=>{if(x.instId.endsWith("-USDT")){let s=x.instId.replace("-USDT","");
-if(bySym[s]){prices[s]=Number(x.last);
-bySym[s].high_24h=Number(x.high24h);bySym[s].low_24h=Number(x.low24h);
-bySym[s].price_change_percentage_24h=(Number(x.last)-Number(x.open24h))/Number(x.open24h)*100}}});
-livetime.innerText=new Date().toLocaleTimeString();
+let coins2=await getJSON("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1");
+if(!Array.isArray(coins2)||!coins2.length)throw 0;coins=coins2;setupCoins();tick();
+}catch(e){try{await loadGateCoins()}catch(e2){list.innerText="Farashi bai loda ba, duba internet"}}}
+function applyTick(s,p,hi,lo,ch){if(bySym[s]&&p>0){prices[s]=p;
+if(hi)bySym[s].high_24h=hi;if(lo)bySym[s].low_24h=lo;
+if(ch!=null&&!isNaN(ch))bySym[s].price_change_percentage_24h=ch}}
+async function tick(){prev={...prices};let ok=false;
+try{let j=await getJSON("https://api.gateio.ws/api/v4/spot/tickers");
+j.forEach(x=>{if(x.currency_pair.endsWith("_USDT"))
+applyTick(x.currency_pair.replace("_USDT",""),Number(x.last),Number(x.high_24h),Number(x.low_24h),Number(x.change_percentage))});ok=true}catch(e){}
+if(!ok)try{let j=await getJSON("https://api.mexc.com/api/v3/ticker/24hr");
+j.forEach(x=>{if(x.symbol.endsWith("USDT"))
+applyTick(x.symbol.replace(/USDT$/,""),Number(x.lastPrice),Number(x.highPrice),Number(x.lowPrice),Number(x.priceChangePercent)*100)});ok=true}catch(e){}
+if(!ok)try{let j=await getJSON("https://www.okx.com/api/v5/market/tickers?instType=SPOT");
+j.data.forEach(x=>{if(x.instId.endsWith("-USDT")){let p=Number(x.last);
+applyTick(x.instId.replace("-USDT",""),p,Number(x.high24h),Number(x.low24h),(p-Number(x.open24h))/Number(x.open24h)*100)}});ok=true}catch(e){}
+if(!coins.length&&ok){try{await loadGateCoins()}catch(e){}return}
+livetime.innerText=(ok?"":"ba live ")+new Date().toLocaleTimeString();
 stocks=stocks.map(x=>[x[0],x[1],Math.max(1,x[2]*(1+(Math.random()-0.5)*0.002)),x[3]]);
 nvda.innerText="$"+stocks[0][2].toFixed(2);
-render();show()}catch(e){}}
+render();show()}
 setInterval(()=>{if(me)tick()},3000);
 setInterval(()=>{if(me)load()},60000);
 </script></body></html>
