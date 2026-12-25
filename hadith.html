@@ -51,7 +51,7 @@ input,select{background:#10231a;color:#fff;border:1px solid #1f4d33;padding:13px
 </div><div id="airesults"></div></div>
 
 <h3>📚 Laburare - Littattafai</h3>
-<div class="grid" id="books"></div>
+<div class="grid" id="booklist"></div>
 
 <div class="card"><b>Alamomin Matsayi</b>
 <p><span class="badge sahih">🟢 SAHIH</span> Ingantacce</p>
@@ -100,6 +100,7 @@ input,select{background:#10231a;color:#fff;border:1px solid #1f4d33;padding:13px
 
 <script>
 const API="https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/";
+const $=id=>document.getElementById(id);
 let BOOKS=[
 ["bukhari","Sahih al-Bukhari","صحيح البخاري","Imam al-Bukhari"],
 ["muslim","Sahih Muslim","صحيح مسلم","Imam Muslim"],
@@ -115,43 +116,72 @@ ilimi:"knowledge",gaskiya:"truth",karya:"lying",iyaye:"parents",uwa:"mother",uba
 makwabci:"neighbor",abinci:"food",ruwa:"water",mutuwa:"death",aljanna:"paradise",wuta:"hellfire",
 rahma:"mercy",soyayya:"love",kudi:"wealth",kasuwanci:"trade",yaki:"fighting",zaman:"peace"};
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-document.getElementById(id).classList.add("active");window.scrollTo(0,0)}
+$(id).classList.add("active");window.scrollTo(0,0)}
 function navGo(id,el){document.querySelectorAll(".nav span").forEach(s=>s.classList.remove("on"));el.classList.add("on");showPage(id)}
 function gradeBadge(book,h){
-if(book=="bukhari"||book=="muslim")return `<span class="badge sahih">🟢 SAHIH</span>`;
+if(book=="bukhari"||book=="muslim")return '<span class="badge sahih">🟢 SAHIH</span>';
 let g=(h.grades&&h.grades[0]&&h.grades[0].grade)||"";
 let gl=g.toLowerCase();
-if(gl.includes("sahih"))return `<span class="badge sahih">🟢 SAHIH</span>`;
-if(gl.includes("hasan"))return `<span class="badge hasan">🟡 HASAN</span>`;
-if(gl.includes("daif")||gl.includes("da'if")||gl.includes("weak"))return `<span class="badge daif">🔴 DA'IF</span>`;
-return `<span class="badge unknown">⚪ BA A TANTANCE BA</span>`}
+if(gl.includes("sahih"))return '<span class="badge sahih">🟢 SAHIH</span>';
+if(gl.includes("hasan"))return '<span class="badge hasan">🟡 HASAN</span>';
+if(gl.includes("daif")||gl.includes("weak"))return '<span class="badge daif">🔴 DAIF</span>';
+return '<span class="badge unknown">⚪ BA A TANTANCE BA</span>'}
 function gradeText(h){return (h.grades||[]).map(g=>g.name+": "+g.grade).join(" • ")}
 function hadithCard(bookName,book,h){
 let ara=araMap[h.hadithnumber]||"";
-return `<div class="card">
-<div class="row"><b class="gold">${bookName} ${h.hadithnumber}</b>${gradeBadge(book,h)}</div>
-${lang!="eng"&&ara?`<p class="arabic">${ara}</p>`:""}
-${lang!="ara"?`<p class="hadith">${h.text}</p>`:""}
-<p class="small">${gradeText(h)}</p>
-<button class="dark" onclick="shareHadith('${bookName}',${h.hadithnumber})">Raba / Share</button></div>`}
-function shareHadith(b,n){let t=b+" Hadith "+n+" - TOP WORLD HADITH UNIVERSITY "+location.href;
-if(navigator.share)navigator.share({text:t});else{navigator.clipboard.writeText(t);alert("An kwafi!")}}
-books.innerHTML=BOOKS.map(b=>
-`<div class="card book" onclick="openBook('${b[0]}')"><div>📗</div>
-<b>${b[1]}</b><br><span class="gold" style="font-size:18px">${b[2]}</span><br>
-<span class="small">${b[3]}</span><br>
-${b[0]=="bukhari"||b[0]=="muslim"?'<span class="badge sahih">🟢 SAHIH</span>':''}</div>`).join("");
+return '<div class="card"><div class="row"><b class="gold">'+bookName+" "+h.hadithnumber+"</b>"+gradeBadge(book,h)+"</div>"+
+(lang!="eng"&&ara?'<p class="arabic">'+ara+"</p>":"")+
+(lang!="ara"?'<p class="hadith">'+h.text+"</p>":"")+
+'<p class="small">'+gradeText(h)+"</p></div>"}
+$("booklist").innerHTML=BOOKS.map(b=>
+'<div class="card book" onclick="openBook(\''+b[0]+'\')"><div>📗</div><b>'+b[1]+'</b><br><span class="gold" style="font-size:18px">'+b[2]+'</span><br><span class="small">'+b[3]+'</span><br>'+
+(b[0]=="bukhari"||b[0]=="muslim"?'<span class="badge sahih">🟢 SAHIH</span>':"")+"</div>").join("");
 async function getJSON(url){if(cache[url])return cache[url];
-let r=await fetch(url);if(!r.ok)throw 0;let j=await r.json();cache[url]=j;return j}
+let r=await fetch(url);if(!r.ok)throw new Error(url);let j=await r.json();cache[url]=j;return j}
 async function openBook(id){curBook=BOOKS.find(b=>b[0]==id);
-booktitle.innerText=curBook[1];booksub.innerText=curBook[2]+" • "+curBook[3];
-showPage("bookpage");sections.innerHTML="Ina kawo babi-babi...";
-try{let j=await getJSON(API+"eng-"+id+"/info.json");
+$("booktitle").innerText=curBook[1];$("booksub").innerText=curBook[2]+" • "+curBook[3];
+showPage("bookpage");$("sections").innerHTML="Ina kawo babi-babi...";
+try{let j=await getJSON(API+"eng-"+id+"/info.min.json");
 curSections=j.metadata.sections;renderSections()}
-catch(e){sections.innerHTML="Bai loda ba, duba internet"}}
-function renderSections(){let q=(secsearch.value||"").toLowerCase();
-sections.innerHTML=Object.entries(curSections)
+catch(e){try{let j=await getJSON(API+"eng-"+id+"/info.json");
+curSections=j.metadata.sections;renderSections()}
+catch(e2){$("sections").innerHTML="Bai loda ba, duba internet"}}}
+function renderSections(){let q=($("secsearch").value||"").toLowerCase();
+$("sections").innerHTML=Object.entries(curSections)
 .filter(x=>x[1]&&x[1].toLowerCase().includes(q))
-.map(x=>`<div class="card row" onclick="openSection('${x[0]}')" style="cursor:pointer">
-<span><b class="gold">Babi ${x[0]}</b><br>${x[1]}</span><span style="font-size:24px">›</span></div>`).join("")
+.map(x=>'<div class="card row" onclick="openSection(\''+x[0]+'\')" style="cursor:pointer"><span><b class="gold">Babi '+x[0]+"</b><br>"+x[1]+'</span><span style="font-size:24px">›</span></div>').join("")
 ||"<p class='small'>Ba a samu ba</p>"}
+async function openSection(n){$("sectitle").innerText=curBook[1]+" - "+(curSections[n]||"Babi "+n);
+showPage("hadithpage");$("hadiths").innerHTML="Ina kawo hadisai...";araMap={};
+try{
+let eng=await getJSON(API+"eng-"+curBook[0]+"/sections/"+n+".min.json");
+curHadiths=eng.hadiths;
+try{let ara=await getJSON(API+"ara-"+curBook[0]+"/sections/"+n+".min.json");
+ara.hadiths.forEach(h=>araMap[h.hadithnumber]=h.text)}catch(e){}
+renderHadiths()}catch(e){$("hadiths").innerHTML="Bai loda ba, duba internet"}}
+function setLang(l,el){lang=l;el.parentNode.querySelectorAll("span").forEach(s=>s.classList.remove("on"));
+el.classList.add("on");renderHadiths()}
+function renderHadiths(){let q=($("hsearch").value||"").toLowerCase();
+$("hadiths").innerHTML=curHadiths.filter(h=>h.text.toLowerCase().includes(q))
+.map(h=>hadithCard(curBook[1],curBook[0],h)).join("")||"<p class='small'>Ba a samu ba</p>"}
+async function searchIn(book,q){
+let j=await getJSON(API+"eng-"+book+".min.json");
+return j.hadiths.filter(h=>h.text.toLowerCase().includes(q)).slice(0,20)}
+async function searchBook(){let q=$("sq").value.trim().toLowerCase();if(!q)return;
+$("sresults").innerHTML="Ina nema...";araMap={};
+try{let res=await searchIn($("sbook").value,q);
+let name=BOOKS.find(b=>b[0]==$("sbook").value)[1];
+$("sresults").innerHTML="<p class='small'>An samu "+res.length+"</p>"+
+res.map(h=>hadithCard(name,$("sbook").value,h)).join("")}
+catch(e){$("sresults").innerHTML="Bai loda ba, duba internet"}}
+function quick(w){$("aiq").value=w;aiSearch()}
+async function aiSearch(){let raw=$("aiq").value.trim().toLowerCase();if(!raw)return;
+let q=raw;Object.keys(TOPICS).forEach(k=>{if(raw.includes(k))q=TOPICS[k]});
+$("airesults").innerHTML="<p class='small'>🤖 Ina nema a Bukhari da Muslim: <b>"+q+"</b>...</p>";araMap={};
+try{
+let a=await searchIn("bukhari",q),b=await searchIn("muslim",q);
+$("airesults").innerHTML="<p class='small'>🤖 An samu a Bukhari "+a.length+", Muslim "+b.length+" akan <b>"+raw+"</b></p>"+
+a.slice(0,5).map(h=>hadithCard("Sahih al-Bukhari","bukhari",h)).join("")+
+b.slice(0,5).map(h=>hadithCard("Sahih Muslim","muslim",h)).join("")}
+catch(e){$("airesults").innerHTML="Bai loda ba, duba internet, ka sake danna Nema"}}
+</script></body></html>
