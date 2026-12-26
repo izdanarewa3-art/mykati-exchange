@@ -5,7 +5,7 @@
 body{margin:0;font-family:Arial;background:#f4f4f4;color:#111;padding-bottom:80px}
 header{background:#0d0d0d;color:#fff;padding:14px;position:sticky;top:0;z-index:5}
 header b{color:#f7a600;font-size:22px}
-input{width:92%;padding:13px;border-radius:9px;border:0;margin-top:10px;font-size:15px}
+input{width:92%;padding:13px;border-radius:9px;border:1px solid #ddd;margin:6px 0;font-size:15px}
 .banner{background:linear-gradient(135deg,#f7a600,#ffcf5c);padding:20px 14px}
 .banner h1{margin:0;font-size:28px}
 .tabs{display:flex;gap:10px;padding:14px}
@@ -19,31 +19,59 @@ input{width:92%;padding:13px;border-radius:9px;border:0;margin-top:10px;font-siz
 .price{color:#e07b00;font-size:19px;font-weight:900}
 .old{color:#999;text-decoration:line-through;font-size:13px}
 .buy{width:100%;background:#f7a600;border:0;padding:12px;border-radius:9px;font-weight:bold;margin-top:8px}
+.green{background:#20b26c;color:#fff}.dark{background:#0d0d0d;color:#fff}
 .small{color:#777;font-size:13px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#0d0d0d;color:#fff;display:flex;justify-content:space-around;padding:13px;font-size:13px;text-align:center}
+.box{background:#fff;margin:14px 10px;padding:16px;border-radius:14px}
+.acct{background:#fff8e6;border:1px solid #f7a600;border-radius:12px;padding:12px;margin:10px 0}
+.acct b{font-size:20px;letter-spacing:1px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0d0d0d;color:#fff;display:flex;justify-content:space-around;padding:13px;font-size:13px;text-align:center;z-index:6}
 .nav b{color:#f7a600}
-#cartbox{background:#fff;margin:14px 10px;padding:14px;border-radius:14px;display:none}
+.wa{position:fixed;right:14px;bottom:82px;background:#25d366;color:#fff;width:56px;height:56px;border-radius:50%;font-size:28px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 4px 14px #999;z-index:6}
 </style></head><body>
 <header><b>MYKATI</b> iPHONE STORE 🛒 <span id="count">0</span>
 <input id="q" placeholder="🔍 Nemi iPhone..." oninput="render()"></header>
-<div class="banner"><h1>Sabbi & Sakan</h1><p>Original iPhone • Delivery a Najeriya • Biya da Wallet</p>
-<b>Wallet: ₦<span id="wal">0</span></b></div>
+<div class="banner"><h1>Sabbi & Sakan</h1><p>Original iPhone • Delivery a Najeriya • Bude 24 awa</p>
+<b>Wallet: ₦<span id="wal">0</span></b>
+<button class="buy" style="width:auto;padding:10px 18px" onclick="go('deposit')">💰 Deposit</button></div>
 <div class="tabs">
 <button id="tall" class="on" onclick="setTab('all')">Duka</button>
 <button id="tnew" onclick="setTab('new')">✨ Sabbi</button>
 <button id="tused" onclick="setTab('used')">♻️ Sakan</button></div>
 <div class="grid" id="list"></div>
-<div id="cartbox"><h3>🛒 Cart dinka</h3><div id="cartitems"></div>
+
+<div class="box" id="cartbox" style="display:none"><h3>🛒 Cart dinka</h3><div id="cartitems"></div>
 <h3>Total: ₦<span id="total">0</span></h3>
-<button class="buy" onclick="checkout()">Checkout / Siya</button></div>
-<div class="nav"><span>⌂<br><b>Home</b></span><span onclick="setTab('new')">✨<br>Sabbi</span>
-<span onclick="setTab('used')">♻️<br>Sakan</span><span onclick="showCart()">🛒<br>Cart</span>
-<span onclick="alert('Wallet deposit zai zo a Mataki na 2 da Paystack')">👛<br>Wallet</span></div>
+<button class="buy green" onclick="orderWA()">📲 Yi Order ta WhatsApp</button></div>
+
+<div class="box" id="deposit"><h2>💰 Deposit zuwa Wallet</h2>
+<p class="small">Ka tura kudi zuwa daya daga cikin account din nan, sannan ka danna "Na Tura Kudin" domin mu tabbatar, mu saka maka a Wallet.</p>
+<div class="acct">🟣 <b>OPay</b><br><b>8025756455</b><br>Ibrahim Dahiru Zubairu
+<button class="buy" onclick="copyNum('8025756455')">📋 Kwafa Lambar</button></div>
+<div class="acct">🔵 <b>Moniepoint</b><br><b>8064084325</b><br>Ibrahim Dahiru Zubairu
+<button class="buy" onclick="copyNum('8064084325')">📋 Kwafa Lambar</button></div>
+<input id="dname" placeholder="Sunanka">
+<input id="damt" type="number" placeholder="Adadin kudin da ka tura ₦">
+<button class="buy green" onclick="paidWA()">✅ Na Tura Kudin, Tabbatar</button>
+<p class="small">⚠️ Kada ka tura kudi ba tare da ka tabbatar sunan Ibrahim Dahiru Zubairu ya fito ba.</p></div>
+
+<div class="box"><h2>📍 Address na Kasuwa</h2>
+<p><b>MYKATI iPHONE STORE</b><br>
+Shop A130, Kasuwar Waya Kandara GSM Market<br>
+Sabon Titin Panshekara, Shakjafar Road</p>
+<p>🕐 <b>Budewa: 24 awa</b></p>
+<p>📞 WhatsApp 1: <a href="https://wa.me/2349065606459">09065606459</a><br>
+📞 WhatsApp 2: <a href="https://wa.me/2348025756455">08025756455</a></p>
+<button class="buy dark" onclick="window.open('https://www.google.com/maps/search/Kandara+GSM+Market+Panshekara')">🗺️ Nuna Hanya a Map</button></div>
+
+<a class="wa" href="https://wa.me/2349065606459?text=Salam%20MYKATI%20iPHONE%20STORE">💬</a>
+<div class="nav"><span onclick="window.scrollTo(0,0)">⌂<br><b>Home</b></span>
+<span onclick="setTab('new')">✨<br>Sabbi</span><span onclick="setTab('used')">♻️<br>Sakan</span>
+<span onclick="showCart()">🛒<br>Cart</span><span onclick="go('deposit')">👛<br>Deposit</span></div>
 <script>
 let tab="all",cart=[];
 let img=[
 "https://images.unsplash.com/photo-1592750475338-74cb14b21085?w=600",
-"https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=600",
+"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
 "https://images.unsplash.com/photo-1591337676887-a217a6970a8a?w=600",
 "https://images.unsplash.com/photo-1607936854279-55e8a4c64888?w=600",
 "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600"];
@@ -59,7 +87,9 @@ let P=[
 ["iPhone 13 Pro Max","128GB","used",530000,4],["iPhone 14","128GB","used",514000,0],
 ["iPhone 14 Pro Max","128GB","used",700000,3],["iPhone 15","128GB","used",620000,2],
 ["iPhone 15 Pro Max","256GB","used",1067200,4],["iPhone 16","128GB","used",791500,1]];
-const fmt=n=>n.toLocaleString();
+const fmt=n=>Number(n).toLocaleString();
+function go(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
+function copyNum(n){navigator.clipboard.writeText(n);alert("An kwafa: "+n)}
 function setTab(t){tab=t;["all","new","used"].forEach(x=>document.getElementById("t"+x).className=x==t?"on":"");render();window.scrollTo(0,0)}
 function render(){let q=document.getElementById("q").value.toLowerCase();
 document.getElementById("list").innerHTML=P.filter(p=>(tab=="all"||p[2]==tab)&&p[0].toLowerCase().includes(q))
@@ -72,7 +102,12 @@ function add(i){cart.push(P[i]);document.getElementById("count").innerText=cart.
 function showCart(){let b=document.getElementById("cartbox");b.style.display="block";
 document.getElementById("cartitems").innerHTML=cart.length?cart.map(p=>`<p>${p[0]} ${p[1]} (${p[2]=="new"?"Sabo":"Sakan"}) <b style="float:right">₦${fmt(p[3])}</b></p>`).join(""):"Cart babu komai";
 document.getElementById("total").innerText=fmt(cart.reduce((a,p)=>a+p[3],0));b.scrollIntoView()}
-function checkout(){if(!cart.length)return alert("Cart babu komai");
-alert("Mataki na 2: Za mu hada Account, Wallet da Paystack domin ka biya na gaskiya.")}
+function orderWA(){if(!cart.length)return alert("Cart babu komai");
+let t=cart.map(p=>p[0]+" "+p[1]+" ₦"+fmt(p[3])).join("\n");
+let total=fmt(cart.reduce((a,p)=>a+p[3],0));
+window.open("https://wa.me/2349065606459?text="+encodeURIComponent("Salam MYKATI, ina so in siya:\n"+t+"\nTotal: ₦"+total))}
+function paidWA(){let n=document.getElementById("dname").value,a=document.getElementById("damt").value;
+if(!n||!a)return alert("Saka sunanka da adadin kudin");
+window.open("https://wa.me/2349065606459?text="+encodeURIComponent("Salam MYKATI, ni "+n+", na yi deposit ₦"+fmt(a)+" zuwa Wallet. Ga receipt dina:"))}
 render();
 </script></body></html>
