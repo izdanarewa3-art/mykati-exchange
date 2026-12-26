@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MYKATI iPHONE STORE</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 body{margin:0;font-family:Arial;background:#f4f4f4;color:#111;padding-bottom:80px}
 header{background:#0d0d0d;color:#fff;padding:14px;position:sticky;top:0;z-index:5}
@@ -19,20 +22,33 @@ input{width:92%;padding:13px;border-radius:9px;border:1px solid #ddd;margin:6px 
 .price{color:#e07b00;font-size:19px;font-weight:900}
 .old{color:#999;text-decoration:line-through;font-size:13px}
 .buy{width:100%;background:#f7a600;border:0;padding:12px;border-radius:9px;font-weight:bold;margin-top:8px}
-.green{background:#20b26c;color:#fff}.dark{background:#0d0d0d;color:#fff}
+.green{background:#20b26c;color:#fff}.dark{background:#0d0d0d;color:#fff}.red{background:#f6465d;color:#fff}
 .small{color:#777;font-size:13px}
 .box{background:#fff;margin:14px 10px;padding:16px;border-radius:14px}
 .acct{background:#fff8e6;border:1px solid #f7a600;border-radius:12px;padding:12px;margin:10px 0}
 .acct b{font-size:20px;letter-spacing:1px}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#0d0d0d;color:#fff;display:flex;justify-content:space-around;padding:13px;font-size:13px;text-align:center;z-index:6}
 .nav b{color:#f7a600}
-.wa{position:fixed;right:14px;bottom:82px;background:#25d366;color:#fff;width:56px;height:56px;border-radius:50%;font-size:28px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 4px 14px #999;z-index:6}
+.wa{position:fixed;right:14px;bottom:82px;background:#25d366;color:#fff;width:56px;height:56px;border-radius:50%;font-size:28px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:6}
 </style></head><body>
 <header><b>MYKATI</b> iPHONE STORE 🛒 <span id="count">0</span>
 <input id="q" placeholder="🔍 Nemi iPhone..." oninput="render()"></header>
 <div class="banner"><h1>Sabbi & Sakan</h1><p>Original iPhone • Delivery a Najeriya • Bude 24 awa</p>
+<p id="who" class="small">Ba ka shiga ba</p>
 <b>Wallet: ₦<span id="wal">0</span></b>
 <button class="buy" style="width:auto;padding:10px 18px" onclick="go('deposit')">💰 Deposit</button></div>
+
+<div class="box" id="account"><h2>👤 Account</h2>
+<div id="loginbox">
+<input id="email" type="email" placeholder="Gmail dinka">
+<input id="pass" type="password" placeholder="Password (6+)">
+<input id="fullname" placeholder="Cikakken sunanka">
+<input id="phone" placeholder="Lambar wayarka">
+<button class="buy" onclick="register()">Bude Account</button>
+<button class="buy dark" onclick="login()">Shiga</button>
+<p id="msg" class="small"></p></div>
+<button id="logoutbtn" class="buy red" style="display:none" onclick="auth.signOut()">Fita</button></div>
+
 <div class="tabs">
 <button id="tall" class="on" onclick="setTab('all')">Duka</button>
 <button id="tnew" onclick="setTab('new')">✨ Sabbi</button>
@@ -41,22 +57,27 @@ input{width:92%;padding:13px;border-radius:9px;border:1px solid #ddd;margin:6px 
 
 <div class="box" id="cartbox" style="display:none"><h3>🛒 Cart dinka</h3><div id="cartitems"></div>
 <h3>Total: ₦<span id="total">0</span></h3>
+<button class="buy" onclick="payWallet()">👛 Biya da Wallet</button>
 <button class="buy green" onclick="orderWA()">📲 Yi Order ta WhatsApp</button></div>
 
 <div class="box" id="deposit"><h2>💰 Deposit zuwa Wallet</h2>
-<p class="small">Ka tura kudi zuwa daya daga cikin account din nan, sannan ka danna "Na Tura Kudin" domin mu tabbatar, mu saka maka a Wallet.</p>
+<p class="small">Ka shiga account dinka tukuna. Ka tura kudi zuwa daya daga cikin account din nan, sannan ka danna "Na Tura Kudin".</p>
 <div class="acct">🟣 <b>OPay</b><br><b>8025756455</b><br>Ibrahim Dahiru Zubairu
 <button class="buy" onclick="copyNum('8025756455')">📋 Kwafa Lambar</button></div>
 <div class="acct">🔵 <b>Moniepoint</b><br><b>8064084325</b><br>Ibrahim Dahiru Zubairu
 <button class="buy" onclick="copyNum('8064084325')">📋 Kwafa Lambar</button></div>
-<input id="dname" placeholder="Sunanka">
 <input id="damt" type="number" placeholder="Adadin kudin da ka tura ₦">
 <button class="buy green" onclick="paidWA()">✅ Na Tura Kudin, Tabbatar</button>
-<p class="small">⚠️ Kada ka tura kudi ba tare da ka tabbatar sunan Ibrahim Dahiru Zubairu ya fito ba.</p></div>
+<p class="small">⚠️ Tabbatar sunan Ibrahim Dahiru Zubairu ya fito kafin ka tura.</p>
+<h3>Deposit dina</h3><div id="mydeps" class="small">Shiga account tukuna</div></div>
+
+<div class="box" id="adminbox" style="display:none"><h2>👑 Admin MYKATI</h2>
+<button class="buy dark" onclick="loadAdmin()">🔄 Refresh</button>
+<h3>Deposit masu jiran Approve</h3><div id="pendeps"></div>
+<h3>Orders</h3><div id="orders"></div></div>
 
 <div class="box"><h2>📍 Address na Kasuwa</h2>
-<p><b>MYKATI iPHONE STORE</b><br>
-Shop A130, Kasuwar Waya Kandara GSM Market<br>
+<p><b>MYKATI iPHONE STORE</b><br>Shop A130, Kasuwar Waya Kandara GSM Market<br>
 Sabon Titin Panshekara, Shakjafar Road</p>
 <p>🕐 <b>Budewa: 24 awa</b></p>
 <p>📞 WhatsApp 1: <a href="https://wa.me/2349065606459">09065606459</a><br>
@@ -68,46 +89,80 @@ Sabon Titin Panshekara, Shakjafar Road</p>
 <span onclick="setTab('new')">✨<br>Sabbi</span><span onclick="setTab('used')">♻️<br>Sakan</span>
 <span onclick="showCart()">🛒<br>Cart</span><span onclick="go('deposit')">👛<br>Deposit</span></div>
 <script>
-let tab="all",cart=[];
-let img=[
-"https://images.unsplash.com/photo-1592750475338-74cb14b21085?w=600",
+firebase.initializeApp({apiKey:"AIzaSyClkbj4tX25WM1JRWk9E_zIITWvjIVUdgU",authDomain:"mykati-exchange.firebaseapp.com",projectId:"mykati-exchange",storageBucket:"mykati-exchange.firebasestorage.app",messagingSenderId:"289685067874",appId:"1:289685067874:web:2d1451d2906ecc588d993b"});
+const auth=firebase.auth(),db=firebase.firestore(),ADMIN="izdanarewa3@gmail.com";
+let me=null,mydata=null,tab="all",cart=[];
+let img=["https://images.unsplash.com/photo-1592750475338-74cb14b21085?w=600",
 "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
 "https://images.unsplash.com/photo-1591337676887-a217a6970a8a?w=600",
 "https://images.unsplash.com/photo-1607936854279-55e8a4c64888?w=600",
 "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600"];
-let P=[
-["iPhone 17 Pro Max","256GB","new",2130000,0],["iPhone 17","256GB","new",1569000,1],
+let P=[["iPhone 17 Pro Max","256GB","new",2130000,0],["iPhone 17","256GB","new",1569000,1],
 ["iPhone 16 Pro Max","256GB","new",1880000,4],["iPhone 16 Plus","128GB","new",1270000,2],
 ["iPhone 16","128GB","new",1150000,3],["iPhone 15 Pro Max","256GB","new",1300000,4],
-["iPhone 15","128GB","new",770000,1],["iPhone 14","128GB","new",580000,0],
-["iPhone 13","128GB","new",550000,2],
+["iPhone 15","128GB","new",770000,1],["iPhone 14","128GB","new",580000,0],["iPhone 13","128GB","new",550000,2],
 ["iPhone XR","128GB","used",200000,3],["iPhone 11","64GB","used",244000,0],
 ["iPhone 11 Pro Max","64GB","used",330000,1],["iPhone 12","64GB","used",273000,2],
 ["iPhone 12 Pro Max","128GB","used",477000,4],["iPhone 13","128GB","used",398000,1],
 ["iPhone 13 Pro Max","128GB","used",530000,4],["iPhone 14","128GB","used",514000,0],
 ["iPhone 14 Pro Max","128GB","used",700000,3],["iPhone 15","128GB","used",620000,2],
 ["iPhone 15 Pro Max","256GB","used",1067200,4],["iPhone 16","128GB","used",791500,1]];
-const fmt=n=>Number(n).toLocaleString();
-function go(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
+const fmt=n=>Number(n||0).toLocaleString();
+const el=id=>document.getElementById(id);
+function go(id){el(id).scrollIntoView({behavior:"smooth"})}
 function copyNum(n){navigator.clipboard.writeText(n);alert("An kwafa: "+n)}
-function setTab(t){tab=t;["all","new","used"].forEach(x=>document.getElementById("t"+x).className=x==t?"on":"");render();window.scrollTo(0,0)}
-function render(){let q=document.getElementById("q").value.toLowerCase();
-document.getElementById("list").innerHTML=P.filter(p=>(tab=="all"||p[2]==tab)&&p[0].toLowerCase().includes(q))
+async function register(){try{let r=await auth.createUserWithEmailAndPassword(el("email").value.trim(),el("pass").value);
+await db.collection("storeUsers").doc(r.user.uid).set({email:el("email").value.trim(),name:el("fullname").value,phone:el("phone").value,wallet:0,time:Date.now()});
+alert("Account ya bude ✅")}catch(e){el("msg").innerText=e.message}}
+async function login(){try{await auth.signInWithEmailAndPassword(el("email").value.trim(),el("pass").value)}catch(e){el("msg").innerText=e.message}}
+auth.onAuthStateChanged(u=>{me=u;
+el("loginbox").style.display=u?"none":"block";el("logoutbtn").style.display=u?"block":"none";
+el("adminbox").style.display=u&&u.email==ADMIN?"block":"none";
+if(!u){el("who").innerText="Ba ka shiga ba";el("wal").innerText="0";return}
+el("who").innerText="👤 "+u.email;
+db.collection("storeUsers").doc(u.uid).onSnapshot(async d=>{mydata=d.data();
+if(!mydata){mydata={email:u.email,name:"",phone:"",wallet:0};await db.collection("storeUsers").doc(u.uid).set(mydata)}
+el("wal").innerText=fmt(mydata.wallet)});
+db.collection("deposits").where("uid","==",u.uid).onSnapshot(s=>{
+el("mydeps").innerHTML=s.docs.map(d=>{let a=d.data();return `<p>₦${fmt(a.amount)} - <b>${a.status}</b></p>`}).join("")||"Babu deposit tukuna"});
+if(u.email==ADMIN)loadAdmin()});
+function setTab(t){tab=t;["all","new","used"].forEach(x=>el("t"+x).className=x==t?"on":"");render();window.scrollTo(0,0)}
+function render(){let q=el("q").value.toLowerCase();
+el("list").innerHTML=P.filter(p=>(tab=="all"||p[2]==tab)&&p[0].toLowerCase().includes(q))
 .map(p=>{let i=P.indexOf(p);return `<div class="card"><img src="${img[p[4]]}">
 <span class="tag ${p[2]=="used"?"used":""}">${p[2]=="new"?"SABO":"SAKAN UK"}</span>
 <h3>${p[0]}</h3><p class="small">${p[1]} • Original • Warranty</p>
 <div class="price">₦${fmt(p[3])}</div><span class="old">₦${fmt(Math.round(p[3]*1.15))}</span>
 <button class="buy" onclick="add(${i})">🛒 Add to Cart</button></div>`}).join("")}
-function add(i){cart.push(P[i]);document.getElementById("count").innerText=cart.length;alert(P[i][0]+" ya shiga cart ✅")}
-function showCart(){let b=document.getElementById("cartbox");b.style.display="block";
-document.getElementById("cartitems").innerHTML=cart.length?cart.map(p=>`<p>${p[0]} ${p[1]} (${p[2]=="new"?"Sabo":"Sakan"}) <b style="float:right">₦${fmt(p[3])}</b></p>`).join(""):"Cart babu komai";
-document.getElementById("total").innerText=fmt(cart.reduce((a,p)=>a+p[3],0));b.scrollIntoView()}
+function add(i){cart.push(P[i]);el("count").innerText=cart.length;alert(P[i][0]+" ya shiga cart ✅")}
+function cartTotal(){return cart.reduce((a,p)=>a+p[3],0)}
+function showCart(){let b=el("cartbox");b.style.display="block";
+el("cartitems").innerHTML=cart.length?cart.map(p=>`<p>${p[0]} ${p[1]} (${p[2]=="new"?"Sabo":"Sakan"}) <b style="float:right">₦${fmt(p[3])}</b></p>`).join(""):"Cart babu komai";
+el("total").innerText=fmt(cartTotal());b.scrollIntoView()}
+async function payWallet(){if(!me)return alert("Shiga account tukuna"),go("account");
+if(!cart.length)return alert("Cart babu komai");
+let t=cartTotal();if((mydata.wallet||0)<t)return alert("Wallet bai isa ba. Ka yi deposit.");
+if(!confirm("Za a cire ₦"+fmt(t)+" daga Wallet dinka. Ka yarda?"))return;
+await db.collection("storeUsers").doc(me.uid).update({wallet:mydata.wallet-t});
+await db.collection("orders").add({uid:me.uid,email:me.email,items:cart.map(p=>p[0]+" "+p[1]),total:t,status:"PAID WALLET",time:Date.now()});
+cart=[];el("count").innerText=0;showCart();alert("An biya ✅ Order dinka ya zo MYKATI.")}
 function orderWA(){if(!cart.length)return alert("Cart babu komai");
 let t=cart.map(p=>p[0]+" "+p[1]+" ₦"+fmt(p[3])).join("\n");
-let total=fmt(cart.reduce((a,p)=>a+p[3],0));
-window.open("https://wa.me/2349065606459?text="+encodeURIComponent("Salam MYKATI, ina so in siya:\n"+t+"\nTotal: ₦"+total))}
-function paidWA(){let n=document.getElementById("dname").value,a=document.getElementById("damt").value;
-if(!n||!a)return alert("Saka sunanka da adadin kudin");
-window.open("https://wa.me/2349065606459?text="+encodeURIComponent("Salam MYKATI, ni "+n+", na yi deposit ₦"+fmt(a)+" zuwa Wallet. Ga receipt dina:"))}
+window.open("https://wa.me/2349065606459?text="+encodeURIComponent("Salam MYKATI, ina so in siya:\n"+t+"\nTotal: ₦"+fmt(cartTotal())))}
+async function paidWA(){if(!me)return alert("Shiga account tukuna"),go("account");
+let a=Number(el("damt").value);if(!a||a<100)return alert("Saka adadin kudin");
+await db.collection("deposits").add({uid:me.uid,email:me.email,name:mydata.name||"",amount:a,status:"PENDING",time:Date.now()});
+alert("Deposit dinka ya shiga Pending ✅ Ka tura receipt a WhatsApp.");
+window.open("https://wa.me/2349065606459?text="+encodeURIComponent("Salam MYKATI, ni "+(mydata.name||me.email)+", na yi deposit ₦"+fmt(a)+" zuwa Wallet. Ga receipt dina:"))}
+async function loadAdmin(){let s=await db.collection("deposits").where("status","==","PENDING").get();
+el("pendeps").innerHTML=s.docs.map(d=>{let a=d.data();return `<div class="acct"><b>₦${fmt(a.amount)}</b><br>${a.name||""} ${a.email}
+<button class="buy green" onclick="approve('${d.id}','${a.uid}',${a.amount})">✅ Approve</button>
+<button class="buy red" onclick="rejectDep('${d.id}')">❌ Reject</button></div>`}).join("")||"Babu pending";
+let o=await db.collection("orders").orderBy("time","desc").limit(20).get();
+el("orders").innerHTML=o.docs.map(d=>{let a=d.data();return `<p class="small">${a.email}<br>${(a.items||[]).join(", ")}<br><b>₦${fmt(a.total)} - ${a.status}</b></p>`}).join("")||"Babu order"}
+async function approve(id,uid,amt){let ref=db.collection("storeUsers").doc(uid),d=await ref.get();
+await ref.update({wallet:(d.data().wallet||0)+amt});
+await db.collection("deposits").doc(id).update({status:"APPROVED"});alert("An saka ₦"+fmt(amt)+" a Wallet dinsa ✅");loadAdmin()}
+async function rejectDep(id){await db.collection("deposits").doc(id).update({status:"REJECTED"});loadAdmin()}
 render();
 </script></body></html>
