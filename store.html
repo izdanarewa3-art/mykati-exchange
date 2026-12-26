@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MYKATI iPHONE STORE</title>
+<style>
+body{margin:0;font-family:Arial;background:#f4f4f4;color:#111;padding-bottom:80px}
+header{background:#0d0d0d;color:#fff;padding:14px;position:sticky;top:0;z-index:5}
+header b{color:#f7a600;font-size:22px}
+input{width:92%;padding:13px;border-radius:9px;border:0;margin-top:10px;font-size:15px}
+.banner{background:linear-gradient(135deg,#f7a600,#ffcf5c);padding:20px 14px}
+.banner h1{margin:0;font-size:28px}
+.tabs{display:flex;gap:10px;padding:14px}
+.tabs button{flex:1;padding:13px;border:0;border-radius:9px;font-weight:bold;background:#ddd}
+.tabs .on{background:#0d0d0d;color:#f7a600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px}
+.card{background:#fff;border-radius:14px;padding:10px;box-shadow:0 2px 8px #ddd}
+.card img{width:100%;height:150px;object-fit:cover;border-radius:10px;background:#eee}
+.tag{background:#20b26c;color:#fff;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:bold}
+.tag.used{background:#f6465d}
+.price{color:#e07b00;font-size:19px;font-weight:900}
+.old{color:#999;text-decoration:line-through;font-size:13px}
+.buy{width:100%;background:#f7a600;border:0;padding:12px;border-radius:9px;font-weight:bold;margin-top:8px}
+.small{color:#777;font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0d0d0d;color:#fff;display:flex;justify-content:space-around;padding:13px;font-size:13px;text-align:center}
+.nav b{color:#f7a600}
+#cartbox{background:#fff;margin:14px 10px;padding:14px;border-radius:14px;display:none}
+</style></head><body>
+<header><b>MYKATI</b> iPHONE STORE 🛒 <span id="count">0</span>
+<input id="q" placeholder="🔍 Nemi iPhone..." oninput="render()"></header>
+<div class="banner"><h1>Sabbi & Sakan</h1><p>Original iPhone • Delivery a Najeriya • Biya da Wallet</p>
+<b>Wallet: ₦<span id="wal">0</span></b></div>
+<div class="tabs">
+<button id="tall" class="on" onclick="setTab('all')">Duka</button>
+<button id="tnew" onclick="setTab('new')">✨ Sabbi</button>
+<button id="tused" onclick="setTab('used')">♻️ Sakan</button></div>
+<div class="grid" id="list"></div>
+<div id="cartbox"><h3>🛒 Cart dinka</h3><div id="cartitems"></div>
+<h3>Total: ₦<span id="total">0</span></h3>
+<button class="buy" onclick="checkout()">Checkout / Siya</button></div>
+<div class="nav"><span>⌂<br><b>Home</b></span><span onclick="setTab('new')">✨<br>Sabbi</span>
+<span onclick="setTab('used')">♻️<br>Sakan</span><span onclick="showCart()">🛒<br>Cart</span>
+<span onclick="alert('Wallet deposit zai zo a Mataki na 2 da Paystack')">👛<br>Wallet</span></div>
+<script>
+let tab="all",cart=[];
+let img=[
+"https://images.unsplash.com/photo-1592750475338-74cb14b21085?w=600",
+"https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=600",
+"https://images.unsplash.com/photo-1591337676887-a217a6970a8a?w=600",
+"https://images.unsplash.com/photo-1607936854279-55e8a4c64888?w=600",
+"https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600"];
+let P=[
+["iPhone 17 Pro Max","256GB","new",2130000,0],["iPhone 17","256GB","new",1569000,1],
+["iPhone 16 Pro Max","256GB","new",1880000,4],["iPhone 16 Plus","128GB","new",1270000,2],
+["iPhone 16","128GB","new",1150000,3],["iPhone 15 Pro Max","256GB","new",1300000,4],
+["iPhone 15","128GB","new",770000,1],["iPhone 14","128GB","new",580000,0],
+["iPhone 13","128GB","new",550000,2],
+["iPhone XR","128GB","used",200000,3],["iPhone 11","64GB","used",244000,0],
+["iPhone 11 Pro Max","64GB","used",330000,1],["iPhone 12","64GB","used",273000,2],
+["iPhone 12 Pro Max","128GB","used",477000,4],["iPhone 13","128GB","used",398000,1],
+["iPhone 13 Pro Max","128GB","used",530000,4],["iPhone 14","128GB","used",514000,0],
+["iPhone 14 Pro Max","128GB","used",700000,3],["iPhone 15","128GB","used",620000,2],
+["iPhone 15 Pro Max","256GB","used",1067200,4],["iPhone 16","128GB","used",791500,1]];
+const fmt=n=>n.toLocaleString();
+function setTab(t){tab=t;["all","new","used"].forEach(x=>document.getElementById("t"+x).className=x==t?"on":"");render();window.scrollTo(0,0)}
+function render(){let q=document.getElementById("q").value.toLowerCase();
+document.getElementById("list").innerHTML=P.filter(p=>(tab=="all"||p[2]==tab)&&p[0].toLowerCase().includes(q))
+.map(p=>{let i=P.indexOf(p);return `<div class="card"><img src="${img[p[4]]}">
+<span class="tag ${p[2]=="used"?"used":""}">${p[2]=="new"?"SABO":"SAKAN UK"}</span>
+<h3>${p[0]}</h3><p class="small">${p[1]} • Original • Warranty</p>
+<div class="price">₦${fmt(p[3])}</div><span class="old">₦${fmt(Math.round(p[3]*1.15))}</span>
+<button class="buy" onclick="add(${i})">🛒 Add to Cart</button></div>`}).join("")}
+function add(i){cart.push(P[i]);document.getElementById("count").innerText=cart.length;alert(P[i][0]+" ya shiga cart ✅")}
+function showCart(){let b=document.getElementById("cartbox");b.style.display="block";
+document.getElementById("cartitems").innerHTML=cart.length?cart.map(p=>`<p>${p[0]} ${p[1]} (${p[2]=="new"?"Sabo":"Sakan"}) <b style="float:right">₦${fmt(p[3])}</b></p>`).join(""):"Cart babu komai";
+document.getElementById("total").innerText=fmt(cart.reduce((a,p)=>a+p[3],0));b.scrollIntoView()}
+function checkout(){if(!cart.length)return alert("Cart babu komai");
+alert("Mataki na 2: Za mu hada Account, Wallet da Paystack domin ka biya na gaskiya.")}
+render();
+</script></body></html>
