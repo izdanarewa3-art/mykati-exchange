@@ -8,9 +8,11 @@
 body{margin:0;font-family:Arial;background:#f4f4f4;color:#111;padding-bottom:80px}
 header{background:#0d0d0d;color:#fff;padding:14px;position:sticky;top:0;z-index:5}
 header b{color:#f7a600;font-size:22px}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:3px double #f7a600;color:#f7a600;font-size:26px;font-weight:900;background:#000;vertical-align:middle;margin-right:8px;box-shadow:0 0 0 2px #000,0 0 12px #f7a600}
 input{width:92%;padding:13px;border-radius:9px;border:1px solid #ddd;margin:6px 0;font-size:15px}
-.banner{background:linear-gradient(135deg,#f7a600,#ffcf5c);padding:20px 14px}
-.banner h1{margin:0;font-size:28px}
+.banner{background:linear-gradient(135deg,#0d0d0d,#3a2a00);color:#fff;padding:16px 14px;text-align:center}
+.banner img{width:100%;max-height:430px;object-fit:cover;border-radius:16px;border:3px solid #f7a600}
+.banner h1{margin:12px 0 4px;font-size:28px;color:#f7a600}
 .tabs{display:flex;gap:10px;padding:14px}
 .tabs button{flex:1;padding:13px;border:0;border-radius:9px;font-weight:bold;background:#ddd}
 .tabs .on{background:#0d0d0d;color:#f7a600}
@@ -31,62 +33,66 @@ input{width:92%;padding:13px;border-radius:9px;border:1px solid #ddd;margin:6px 
 .nav b{color:#f7a600}
 .wa{position:fixed;right:14px;bottom:82px;background:#25d366;color:#fff;width:56px;height:56px;border-radius:50%;font-size:28px;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:6}
 </style></head><body>
-<header><b>MYKATI</b> iPHONE STORE 🛒 <span id="count">0</span>
-<input id="q" placeholder="🔍 Nemi iPhone..." oninput="render()"></header>
-<div class="banner"><h1>Sabbi & Sakan</h1><p>Original iPhone • Delivery a Najeriya • Bude 24 awa</p>
-<p id="who" class="small">Ba ka shiga ba</p>
-<b>Wallet: ₦<span id="wal">0</span></b>
+<header><span class="logo">M</span><b>MYKATI</b> iPHONE STORE 🛒 <span id="count">0</span>
+<input id="q" placeholder="🔍 Search iPhone..." oninput="render()"></header>
+
+<div class="banner">
+<img src="owner.jpg" alt="MYKATI iPHONE STORE">
+<h1>MYKATI iPHONE STORE</h1>
+<p>New & UK Used • Original iPhone • Delivery in Nigeria • Open 24 Hours</p>
+<p id="who" style="color:#ddd">Not logged in</p>
+<b>Wallet: ₦<span id="wal">0</span></b><br>
 <button class="buy" style="width:auto;padding:10px 18px" onclick="go('deposit')">💰 Deposit</button></div>
 
-<div class="box" id="account"><h2>👤 Account</h2>
+<div class="box" id="account"><h2>👤 My Account</h2>
 <div id="loginbox">
-<input id="email" type="email" placeholder="Gmail dinka">
-<input id="pass" type="password" placeholder="Password (6+)">
-<input id="fullname" placeholder="Cikakken sunanka">
-<input id="phone" placeholder="Lambar wayarka">
-<button class="buy" onclick="register()">Bude Account</button>
-<button class="buy dark" onclick="login()">Shiga</button>
+<input id="email" type="email" placeholder="Email address">
+<input id="pass" type="password" placeholder="Password (6+ characters)">
+<input id="fullname" placeholder="Full name">
+<input id="phone" placeholder="Phone number">
+<button class="buy" onclick="register()">Create Account</button>
+<button class="buy dark" onclick="login()">Login</button>
 <p id="msg" class="small"></p></div>
-<button id="logoutbtn" class="buy red" style="display:none" onclick="auth.signOut()">Fita</button></div>
+<button id="logoutbtn" class="buy red" style="display:none" onclick="auth.signOut()">Logout</button></div>
 
 <div class="tabs">
-<button id="tall" class="on" onclick="setTab('all')">Duka</button>
-<button id="tnew" onclick="setTab('new')">✨ Sabbi</button>
-<button id="tused" onclick="setTab('used')">♻️ Sakan</button></div>
+<button id="tall" class="on" onclick="setTab('all')">All</button>
+<button id="tnew" onclick="setTab('new')">✨ New</button>
+<button id="tused" onclick="setTab('used')">♻️ UK Used</button></div>
 <div class="grid" id="list"></div>
 
-<div class="box" id="cartbox" style="display:none"><h3>🛒 Cart dinka</h3><div id="cartitems"></div>
+<div class="box" id="cartbox" style="display:none"><h3>🛒 Your Cart</h3><div id="cartitems"></div>
 <h3>Total: ₦<span id="total">0</span></h3>
-<button class="buy" onclick="payWallet()">👛 Biya da Wallet</button>
-<button class="buy green" onclick="orderWA()">📲 Yi Order ta WhatsApp</button></div>
+<button class="buy" onclick="payWallet()">👛 Pay with Wallet</button>
+<button class="buy green" onclick="orderWA()">📲 Order on WhatsApp</button></div>
 
-<div class="box" id="deposit"><h2>💰 Deposit zuwa Wallet</h2>
-<p class="small">Ka shiga account dinka tukuna. Ka tura kudi zuwa daya daga cikin account din nan, sannan ka danna "Na Tura Kudin".</p>
+<div class="box" id="deposit"><h2>💰 Deposit to Wallet</h2>
+<p class="small">Login first. Transfer money to one of these accounts, then tap "I Have Sent the Money".</p>
 <div class="acct">🟣 <b>OPay</b><br><b>8025756455</b><br>Ibrahim Dahiru Zubairu
-<button class="buy" onclick="copyNum('8025756455')">📋 Kwafa Lambar</button></div>
+<button class="buy" onclick="copyNum('8025756455')">📋 Copy Account Number</button></div>
 <div class="acct">🔵 <b>Moniepoint</b><br><b>8064084325</b><br>Ibrahim Dahiru Zubairu
-<button class="buy" onclick="copyNum('8064084325')">📋 Kwafa Lambar</button></div>
-<input id="damt" type="number" placeholder="Adadin kudin da ka tura ₦">
-<button class="buy green" onclick="paidWA()">✅ Na Tura Kudin, Tabbatar</button>
-<p class="small">⚠️ Tabbatar sunan Ibrahim Dahiru Zubairu ya fito kafin ka tura.</p>
-<h3>Deposit dina</h3><div id="mydeps" class="small">Shiga account tukuna</div></div>
+<button class="buy" onclick="copyNum('8064084325')">📋 Copy Account Number</button></div>
+<input id="damt" type="number" placeholder="Amount you sent ₦">
+<button class="buy green" onclick="paidWA()">✅ I Have Sent the Money</button>
+<p class="small">⚠️ Confirm the name Ibrahim Dahiru Zubairu before you send money.</p>
+<h3>My Deposits</h3><div id="mydeps" class="small">Login first</div></div>
 
 <div class="box" id="adminbox" style="display:none"><h2>👑 Admin MYKATI</h2>
 <button class="buy dark" onclick="loadAdmin()">🔄 Refresh</button>
-<h3>Deposit masu jiran Approve</h3><div id="pendeps"></div>
+<h3>Pending Deposits</h3><div id="pendeps"></div>
 <h3>Orders</h3><div id="orders"></div></div>
 
-<div class="box"><h2>📍 Address na Kasuwa</h2>
+<div class="box"><h2>📍 Store Address</h2>
 <p><b>MYKATI iPHONE STORE</b><br>Shop A130, Kasuwar Waya Kandara GSM Market<br>
 Sabon Titin Panshekara, Shakjafar Road</p>
-<p>🕐 <b>Budewa: 24 awa</b></p>
+<p>🕐 <b>Open: 24 Hours</b></p>
 <p>📞 WhatsApp 1: <a href="https://wa.me/2349065606459">09065606459</a><br>
 📞 WhatsApp 2: <a href="https://wa.me/2348025756455">08025756455</a></p>
-<button class="buy dark" onclick="window.open('https://www.google.com/maps/search/Kandara+GSM+Market+Panshekara')">🗺️ Nuna Hanya a Map</button></div>
+<button class="buy dark" onclick="window.open('https://www.google.com/maps/search/Kandara+GSM+Market+Panshekara')">🗺️ Get Directions</button></div>
 
-<a class="wa" href="https://wa.me/2349065606459?text=Salam%20MYKATI%20iPHONE%20STORE">💬</a>
+<a class="wa" href="https://wa.me/2349065606459?text=Hello%20MYKATI%20iPHONE%20STORE">💬</a>
 <div class="nav"><span onclick="window.scrollTo(0,0)">⌂<br><b>Home</b></span>
-<span onclick="setTab('new')">✨<br>Sabbi</span><span onclick="setTab('used')">♻️<br>Sakan</span>
+<span onclick="setTab('new')">✨<br>New</span><span onclick="setTab('used')">♻️<br>UK Used</span>
 <span onclick="showCart()">🛒<br>Cart</span><span onclick="go('deposit')">👛<br>Deposit</span></div>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyClkbj4tX25WM1JRWk9E_zIITWvjIVUdgU",authDomain:"mykati-exchange.firebaseapp.com",projectId:"mykati-exchange",storageBucket:"mykati-exchange.firebasestorage.app",messagingSenderId:"289685067874",appId:"1:289685067874:web:2d1451d2906ecc588d993b"});
@@ -110,59 +116,59 @@ let P=[["iPhone 17 Pro Max","256GB","new",2130000,0],["iPhone 17","256GB","new",
 const fmt=n=>Number(n||0).toLocaleString();
 const el=id=>document.getElementById(id);
 function go(id){el(id).scrollIntoView({behavior:"smooth"})}
-function copyNum(n){navigator.clipboard.writeText(n);alert("An kwafa: "+n)}
+function copyNum(n){navigator.clipboard.writeText(n);alert("Copied: "+n)}
 async function register(){try{let r=await auth.createUserWithEmailAndPassword(el("email").value.trim(),el("pass").value);
 await db.collection("storeUsers").doc(r.user.uid).set({email:el("email").value.trim(),name:el("fullname").value,phone:el("phone").value,wallet:0,time:Date.now()});
-alert("Account ya bude ✅")}catch(e){el("msg").innerText=e.message}}
+alert("Account created ✅")}catch(e){el("msg").innerText=e.message}}
 async function login(){try{await auth.signInWithEmailAndPassword(el("email").value.trim(),el("pass").value)}catch(e){el("msg").innerText=e.message}}
 auth.onAuthStateChanged(u=>{me=u;
 el("loginbox").style.display=u?"none":"block";el("logoutbtn").style.display=u?"block":"none";
 el("adminbox").style.display=u&&u.email==ADMIN?"block":"none";
-if(!u){el("who").innerText="Ba ka shiga ba";el("wal").innerText="0";return}
+if(!u){el("who").innerText="Not logged in";el("wal").innerText="0";return}
 el("who").innerText="👤 "+u.email;
 db.collection("storeUsers").doc(u.uid).onSnapshot(async d=>{mydata=d.data();
 if(!mydata){mydata={email:u.email,name:"",phone:"",wallet:0};await db.collection("storeUsers").doc(u.uid).set(mydata)}
 el("wal").innerText=fmt(mydata.wallet)});
 db.collection("deposits").where("uid","==",u.uid).onSnapshot(s=>{
-el("mydeps").innerHTML=s.docs.map(d=>{let a=d.data();return `<p>₦${fmt(a.amount)} - <b>${a.status}</b></p>`}).join("")||"Babu deposit tukuna"});
+el("mydeps").innerHTML=s.docs.map(d=>{let a=d.data();return `<p>₦${fmt(a.amount)} - <b>${a.status}</b></p>`}).join("")||"No deposits yet"});
 if(u.email==ADMIN)loadAdmin()});
 function setTab(t){tab=t;["all","new","used"].forEach(x=>el("t"+x).className=x==t?"on":"");render();window.scrollTo(0,0)}
 function render(){let q=el("q").value.toLowerCase();
 el("list").innerHTML=P.filter(p=>(tab=="all"||p[2]==tab)&&p[0].toLowerCase().includes(q))
 .map(p=>{let i=P.indexOf(p);return `<div class="card"><img src="${img[p[4]]}">
-<span class="tag ${p[2]=="used"?"used":""}">${p[2]=="new"?"SABO":"SAKAN UK"}</span>
+<span class="tag ${p[2]=="used"?"used":""}">${p[2]=="new"?"NEW":"UK USED"}</span>
 <h3>${p[0]}</h3><p class="small">${p[1]} • Original • Warranty</p>
 <div class="price">₦${fmt(p[3])}</div><span class="old">₦${fmt(Math.round(p[3]*1.15))}</span>
 <button class="buy" onclick="add(${i})">🛒 Add to Cart</button></div>`}).join("")}
-function add(i){cart.push(P[i]);el("count").innerText=cart.length;alert(P[i][0]+" ya shiga cart ✅")}
+function add(i){cart.push(P[i]);el("count").innerText=cart.length;alert(P[i][0]+" added to cart ✅")}
 function cartTotal(){return cart.reduce((a,p)=>a+p[3],0)}
 function showCart(){let b=el("cartbox");b.style.display="block";
-el("cartitems").innerHTML=cart.length?cart.map(p=>`<p>${p[0]} ${p[1]} (${p[2]=="new"?"Sabo":"Sakan"}) <b style="float:right">₦${fmt(p[3])}</b></p>`).join(""):"Cart babu komai";
+el("cartitems").innerHTML=cart.length?cart.map(p=>`<p>${p[0]} ${p[1]} (${p[2]=="new"?"New":"UK Used"}) <b style="float:right">₦${fmt(p[3])}</b></p>`).join(""):"Cart is empty";
 el("total").innerText=fmt(cartTotal());b.scrollIntoView()}
-async function payWallet(){if(!me)return alert("Shiga account tukuna"),go("account");
-if(!cart.length)return alert("Cart babu komai");
-let t=cartTotal();if((mydata.wallet||0)<t)return alert("Wallet bai isa ba. Ka yi deposit.");
-if(!confirm("Za a cire ₦"+fmt(t)+" daga Wallet dinka. Ka yarda?"))return;
+async function payWallet(){if(!me)return alert("Login first"),go("account");
+if(!cart.length)return alert("Cart is empty");
+let t=cartTotal();if((mydata.wallet||0)<t)return alert("Wallet balance is not enough. Please deposit.");
+if(!confirm("₦"+fmt(t)+" will be deducted from your Wallet. Continue?"))return;
 await db.collection("storeUsers").doc(me.uid).update({wallet:mydata.wallet-t});
 await db.collection("orders").add({uid:me.uid,email:me.email,items:cart.map(p=>p[0]+" "+p[1]),total:t,status:"PAID WALLET",time:Date.now()});
-cart=[];el("count").innerText=0;showCart();alert("An biya ✅ Order dinka ya zo MYKATI.")}
-function orderWA(){if(!cart.length)return alert("Cart babu komai");
+cart=[];el("count").innerText=0;showCart();alert("Payment successful ✅ Your order has been sent to MYKATI.")}
+function orderWA(){if(!cart.length)return alert("Cart is empty");
 let t=cart.map(p=>p[0]+" "+p[1]+" ₦"+fmt(p[3])).join("\n");
-window.open("https://wa.me/2349065606459?text="+encodeURIComponent("Salam MYKATI, ina so in siya:\n"+t+"\nTotal: ₦"+fmt(cartTotal())))}
-async function paidWA(){if(!me)return alert("Shiga account tukuna"),go("account");
-let a=Number(el("damt").value);if(!a||a<100)return alert("Saka adadin kudin");
+window.open("https://wa.me/2349065606459?text="+encodeURIComponent("Hello MYKATI, I want to buy:\n"+t+"\nTotal: ₦"+fmt(cartTotal())))}
+async function paidWA(){if(!me)return alert("Login first"),go("account");
+let a=Number(el("damt").value);if(!a||a<100)return alert("Enter the amount you sent");
 await db.collection("deposits").add({uid:me.uid,email:me.email,name:mydata.name||"",amount:a,status:"PENDING",time:Date.now()});
-alert("Deposit dinka ya shiga Pending ✅ Ka tura receipt a WhatsApp.");
-window.open("https://wa.me/2349065606459?text="+encodeURIComponent("Salam MYKATI, ni "+(mydata.name||me.email)+", na yi deposit ₦"+fmt(a)+" zuwa Wallet. Ga receipt dina:"))}
+alert("Your deposit is Pending ✅ Send your receipt on WhatsApp.");
+window.open("https://wa.me/2349065606459?text="+encodeURIComponent("Hello MYKATI, I am "+(mydata.name||me.email)+", I deposited ₦"+fmt(a)+" to my Wallet. Here is my receipt:"))}
 async function loadAdmin(){let s=await db.collection("deposits").where("status","==","PENDING").get();
 el("pendeps").innerHTML=s.docs.map(d=>{let a=d.data();return `<div class="acct"><b>₦${fmt(a.amount)}</b><br>${a.name||""} ${a.email}
 <button class="buy green" onclick="approve('${d.id}','${a.uid}',${a.amount})">✅ Approve</button>
-<button class="buy red" onclick="rejectDep('${d.id}')">❌ Reject</button></div>`}).join("")||"Babu pending";
+<button class="buy red" onclick="rejectDep('${d.id}')">❌ Reject</button></div>`}).join("")||"No pending deposits";
 let o=await db.collection("orders").orderBy("time","desc").limit(20).get();
-el("orders").innerHTML=o.docs.map(d=>{let a=d.data();return `<p class="small">${a.email}<br>${(a.items||[]).join(", ")}<br><b>₦${fmt(a.total)} - ${a.status}</b></p>`}).join("")||"Babu order"}
+el("orders").innerHTML=o.docs.map(d=>{let a=d.data();return `<p class="small">${a.email}<br>${(a.items||[]).join(", ")}<br><b>₦${fmt(a.total)} - ${a.status}</b></p>`}).join("")||"No orders"}
 async function approve(id,uid,amt){let ref=db.collection("storeUsers").doc(uid),d=await ref.get();
 await ref.update({wallet:(d.data().wallet||0)+amt});
-await db.collection("deposits").doc(id).update({status:"APPROVED"});alert("An saka ₦"+fmt(amt)+" a Wallet dinsa ✅");loadAdmin()}
+await db.collection("deposits").doc(id).update({status:"APPROVED"});alert("₦"+fmt(amt)+" added to the Wallet ✅");loadAdmin()}
 async function rejectDep(id){await db.collection("deposits").doc(id).update({status:"REJECTED"});loadAdmin()}
 render();
 </script></body></html>
