@@ -50,6 +50,7 @@ input,select{background:#02120a;color:#fff;border:1px solid #d4af37;padding:13px
 .ayahno{color:#8a6d1f;font-size:18px}
 a{color:#ffd95e}
 </style></head><body>
+<button id="installBtn" onclick="installApp()" style="position:fixed;right:8px;top:42%;z-index:99;border-radius:18px;padding:12px 10px;font-size:13px;line-height:1.3;box-shadow:0 0 18px rgba(255,217,94,.7)">📲<br>Install<br>App</button>
 
 <div id="home" class="page active">
 <div class="logo"><img src="IMG-20261225-WA0113.webp" alt="TOP WORLD HADITH UNIVERSITY">
@@ -392,4 +393,13 @@ j.response.docs.map((d,i)=>'<div class="card '+["c1","c2","c3","c4"][i%4]+'"><b>
 '<p class="small">'+(d.creator||"")+" • "+(d.language||"")+'</p>'+
 '<a href="https://archive.org/details/'+d.identifier+'" target="_blank">📖 Bude littafin</a></div>').join("")}
 catch(e){$("libresults").innerHTML="Bai loda ba"}}
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+window.addEventListener("appinstalled",()=>{$("installBtn").style.display="none"});
+async function installApp(){
+if(deferredInstall){deferredInstall.prompt();
+let r=await deferredInstall.userChoice;
+if(r.outcome=="accepted")$("installBtn").style.display="none";
+deferredInstall=null}
+else alert("Ka danna ⋮ a sama dama na Chrome, sannan ka danna Install app ko Add to Home screen. Idan ya ce already installed, app din ya riga ya shiga wayarka.")}
 </script></body></html>
