@@ -50,7 +50,7 @@ input,select{background:#02120a;color:#fff;border:1px solid #d4af37;padding:13px
 .ayahno{color:#8a6d1f;font-size:18px}
 a{color:#ffd95e}
 </style></head><body>
-<button id="installBtn" onclick="installApp()" style="position:fixed;right:8px;top:42%;z-index:99;border-radius:18px;padding:12px 10px;font-size:13px;line-height:1.3;box-shadow:0 0 18px rgba(255,217,94,.7)">📲<br>Install<br>App</button>
+<button id="installBtn" onclick="installApp()" style="position:fixed;right:8px;top:10px;z-index:99;border-radius:18px;padding:9px 11px;font-size:13px;box-shadow:0 0 18px rgba(255,217,94,.7)">📲 Install App</button>
 
 <div id="home" class="page active">
 <div class="logo"><img src="IMG-20261225-WA0113.webp" alt="TOP WORLD HADITH UNIVERSITY">
@@ -207,7 +207,9 @@ alwala:["ablution","wudu"],giya:["wine","alcohol"],
 sata:["stealing","thief"],zina:["adultery"],adalci:["justice"],
 zalunci:["oppression"],tafiya:["journey","travel"],cuta:["disease","illness"]};
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-$(id).classList.add("active");window.scrollTo(0,0)}
+$(id).classList.add("active");
+$("installBtn").style.display=id=="home"?"block":"none";
+window.scrollTo(0,0)}
 function navGo(id,i){document.querySelectorAll(".nav span").forEach((s,n)=>s.classList.toggle("on",n==i));showPage(id)}
 function gradeOf(book,h){
 if(book=="bukhari"||book=="muslim")return ["SAHIH","sahih","🟢"];
