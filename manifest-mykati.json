@@ -1,4 +1,5 @@
 {
+  "id": "./index.html",
   "name": "MYKATI EXCHANGE",
   "short_name": "MYKATI",
   "start_url": "./index.html",
@@ -8,8 +9,8 @@
   "theme_color": "#f7a600",
   "icons": [
     {
-      "src": "IMG-20261226-WA0054.webp",
-      "sizes": "512x512",
+      "src": "IMG-20261227-WA0020.webp",
+      "sizes": "1024x1024",
       "type": "image/webp",
       "purpose": "any"
     }
