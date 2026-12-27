@@ -1,0 +1,17 @@
+{
+  "name": "MYKATI EXCHANGE",
+  "short_name": "MYKATI",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#f7a600",
+  "icons": [
+    {
+      "src": "IMG-20261226-WA0054.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}
